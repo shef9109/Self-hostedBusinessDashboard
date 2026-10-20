@@ -5,12 +5,14 @@ type MemberScreen = "Workspace" | "Modules" | "Notifications" | "Profile"
 type OwnerScreen =
   | "Overview"
   | "Store"
+  | "Catalog"
+  | "Builder"
   | "Members"
   | "Settings"
   | "Notifications"
   | "Profile"
 type Screen = MemberScreen | OwnerScreen
-type IconName = "apps" | "bell" | "calendar" | "chat" | "check" | "chevron" | "clock" | "cloud" | "download" | "eye" | "files" | "help" | "key" | "lock" | "mail" | "menu" | "monitor" | "more" | "refresh" | "search" | "settings" | "shield" | "star" | "user" | "x"
+type IconName = "activity" | "apps" | "bell" | "blocks" | "book" | "calendar" | "chat" | "check" | "chevron" | "clock" | "cloud" | "code" | "download" | "eye" | "files" | "filter" | "gauge" | "globe" | "grid" | "help" | "key" | "lock" | "mail" | "map" | "menu" | "monitor" | "more" | "phone" | "plus" | "puzzle" | "refresh" | "rocket" | "search" | "settings" | "shield" | "star" | "trash" | "upload" | "user" | "wand" | "x"
 
 const paths: Record<IconName, ReactNode> = {
   apps: (
@@ -22,6 +24,20 @@ const paths: Record<IconName, ReactNode> = {
     </>
   ),
   bell: <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />,
+  phone: (
+    <>
+      <rect x="6" y="2" width="12" height="20" rx="2.5" />
+      <path d="M11 18h2" />
+    </>
+  ),
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c2.5 3 2.5 15 0 18-2.5-3-2.5-15 0-18" />
+    </>
+  ),
+  activity: <path d="M22 12h-4l-3 9L9 3l-3 9H2" />,
+  filter: <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3Z" />,
   calendar: (
     <>
       <rect x="3" y="5" width="18" height="16" rx="2" />
@@ -94,6 +110,64 @@ const paths: Record<IconName, ReactNode> = {
       <circle cx="5" cy="12" r="1" fill="currentColor" stroke="none" />
       <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
       <circle cx="19" cy="12" r="1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  blocks: (
+    <>
+      <rect x="3" y="3" width="8" height="8" rx="2" />
+      <rect x="13" y="3" width="8" height="5" rx="2" />
+      <rect x="13" y="10" width="8" height="11" rx="2" />
+      <rect x="3" y="13" width="8" height="8" rx="2" />
+    </>
+  ),
+  book: (
+    <>
+      <path d="M4 5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 0-2 2Z" />
+      <path d="M8 7h8M8 11h6" />
+    </>
+  ),
+  gauge: (
+    <>
+      <path d="M4 18a8 8 0 1 1 16 0" />
+      <path d="m12 14 4-4" />
+      <circle cx="12" cy="14" r="1" />
+    </>
+  ),
+  grid: (
+    <>
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+      <rect x="14" y="14" width="7" height="7" rx="1" />
+    </>
+  ),
+  map: (
+    <>
+      <path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2Z" />
+      <path d="M9 4v14M15 6v14" />
+    </>
+  ),
+  plus: <path d="M12 5v14M5 12h14" />,
+  puzzle: (
+    <path d="M10 4a2 2 0 1 1 4 0h3a1 1 0 0 1 1 1v3a2 2 0 1 1 0 4v4a1 1 0 0 1-1 1h-4a2 2 0 1 0-4 0H5a1 1 0 0 1-1-1v-4a2 2 0 1 0 0-4V5a1 1 0 0 1 1-1Z" />
+  ),
+  rocket: (
+    <>
+      <path d="M12 15c5-2 7-6 7-11-5 0-9 2-11 7l-3.5.5L8 14l-2 4 4-2 2.5 3.5Z" />
+      <circle cx="14" cy="8" r="1.5" />
+    </>
+  ),
+  code: <path d="m8 8-5 4 5 4M16 8l5 4-5 4M13 5l-2 14" />,
+  trash: (
+    <>
+      <path d="M4 7h16M9 7V5h6v2M6 7l1 14h10l1-14" />
+      <path d="M10 11v6M14 11v6" />
+    </>
+  ),
+  upload: <path d="M12 21V9m0 0 5 5m-5-5-5 5M5 3h14" />,
+  wand: (
+    <>
+      <path d="m5 19 9-9M15 5l1 2 2 1-2 1-1 2-1-2-2-1 2-1ZM19 12l.7 1.4 1.3.6-1.3.7-.7 1.3-.7-1.3-1.3-.7 1.3-.6Z" />
     </>
   ),
   refresh: (
@@ -202,7 +276,134 @@ const ownerModules = [
   },
 ]
 
-const storeApps = [
+type ModuleColor = "blue" | "violet" | "cyan" | "pink" | "green" | "orange"
+type CatalogStatus = "Draft" | "Validated" | "Published" | "Deployed"
+type CatalogEntry = {
+  id: string
+  name: string
+  slug: string
+  version: string
+  kind: "Module" | "Sub-module"
+  parent?: string
+  color: ModuleColor
+  icon: IconName
+  author: string
+  description: string
+  widgets: string[]
+  permissions: string[]
+  size: string
+  status: CatalogStatus
+  downloads: number
+  updatedAt: string
+}
+
+// Local module catalog — where built modules land before deployment (demo data)
+const seedCatalog: CatalogEntry[] = [
+  {
+    id: "mod-weather",
+    name: "Weather Desk",
+    slug: "com.northstar.weather-desk",
+    version: "1.2.0",
+    kind: "Module",
+    color: "cyan",
+    icon: "gauge",
+    author: "Elena Vasquez",
+    description:
+      "Team-facing weather widget with offline cache and per-location alerts.",
+    widgets: ["Workspace tile", "Sidebar mini-card"],
+    permissions: ["files.read", "widgets.render"],
+    size: "340 KB",
+    status: "Deployed",
+    downloads: 6,
+    updatedAt: "Today · 09:12",
+  },
+  {
+    id: "sub-alerts",
+    name: "Storm Alerts",
+    slug: "com.northstar.weather-desk.storm-alerts",
+    version: "0.9.1",
+    kind: "Sub-module",
+    parent: "Weather Desk",
+    color: "orange",
+    icon: "bell",
+    author: "Priya Nair",
+    description:
+      "Adds severe-weather notifications on top of Weather Desk data.",
+    widgets: ["Notification source"],
+    permissions: ["notifications.write"],
+    size: "96 KB",
+    status: "Published",
+    downloads: 3,
+    updatedAt: "Yesterday · 18:40",
+  },
+  {
+    id: "mod-kiosk",
+    name: "Office Kiosk",
+    slug: "com.northstar.office-kiosk",
+    version: "0.3.0",
+    kind: "Module",
+    color: "violet",
+    icon: "monitor",
+    author: "Elena Vasquez",
+    description:
+      "Lobby screen showing meetings today and workspace announcements.",
+    widgets: ["Admin dashboard widget"],
+    permissions: ["calendar.read", "widgets.render"],
+    size: "512 KB",
+    status: "Draft",
+    downloads: 0,
+    updatedAt: "Mon · 11:02",
+  },
+]
+
+// SDK/API snippets shown in the advanced builder tab
+const manifestSnippet = `# nexus.module.yaml
+apiVersion: nexus.module/v2
+kind: Module
+metadata:
+  name: my-custom-module
+  slug: com.northstar.my-custom-module
+  version: 0.1.0
+spec:
+  entrypoint: dist/index.js
+  widgets:
+    - slot: admin.dashboard
+      component: DashboardCard
+  permissions:
+    - files.read
+    - widgets.render`
+
+const sdkSnippet = `import { defineModule } from "@nexus/sdk"
+
+export default defineModule({
+  id: "com.northstar.my-custom-module",
+  onInstall(ctx) {
+    ctx.widgets.register("admin.dashboard", DashboardCard)
+  },
+  async actions(api) {
+    const files = await api.files.list({ folder: "shared" })
+    return { fileCount: files.length }
+  },
+})`
+
+const cliCommands = [
+  "npx @nexus/cli init my-custom-module",
+  "nexus dev --watch          # hot-reload against nexus-01",
+  "nexus build && nexus pack  # -> my-custom-module.nxpkg",
+  "nexus publish --catalog local",
+]
+
+type StoreApp = {
+  name: string
+  icon: IconName
+  color: ModuleColor
+  category: string
+  description: string
+  installed: boolean
+  custom?: boolean
+}
+
+const storeApps: StoreApp[] = [
   {
     name: "Video",
     icon: "monitor" as IconName,
@@ -429,6 +630,574 @@ function PageHeading({
   )
 }
 
+type BuilderMode = "Quick" | "SDK"
+
+const WIDGET_SLOTS = [
+  "Admin dashboard",
+  "Member workspace",
+  "Sidebar mini-card",
+  "Notification source",
+]
+const BUILDER_PERMISSIONS = [
+  "files.read",
+  "files.write",
+  "calendar.read",
+  "contacts.read",
+  "notifications.write",
+  "widgets.render",
+]
+const BUILDER_COLORS: ModuleColor[] = ["blue", "violet", "cyan", "pink", "green", "orange"]
+const BUILDER_ICONS: IconName[] = ["puzzle", "star", "gauge", "monitor", "grid", "map", "book", "bell", "rocket", "wand"]
+
+const slugify = (value: string) =>
+  value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "untitled"
+
+const statusClass = (status: CatalogStatus) =>
+  status === "Deployed" ? "healthy" : status === "Draft" ? "offline" : "warning"
+
+// Live manifest preview generated from the quick-build form
+function buildManifest(draft: {
+  name: string
+  description: string
+  kind: "Module" | "Sub-module"
+  parent?: string
+  widgets: string[]
+  permissions: string[]
+}) {
+  const slug = `com.northstar.${slugify(draft.name)}`
+  return [
+    "# nexus.module.yaml — generated by NEXUS Builder",
+    "apiVersion: nexus.module/v2",
+    `kind: ${draft.kind}`,
+    "metadata:",
+    `  name: ${slugify(draft.name)}`,
+    `  slug: ${slug}`,
+    "  version: 0.1.0",
+    draft.parent ? `  extends: com.northstar.${slugify(draft.parent)}` : null,
+    "spec:",
+    `  description: ${draft.description || "<add a short description>"}`,
+    "  entrypoint: dist/index.js",
+    "  widgets:",
+    ...(draft.widgets.length
+      ? draft.widgets.map((slot) => `    - slot: ${slot.toLowerCase().replace(/ /g, ".")}`)
+      : ["    []  # no widget slots selected"]),
+    "  permissions:",
+    ...(draft.permissions.length
+      ? draft.permissions.map((p) => `    - ${p}`)
+      : ["    []  # read-only sandbox"]),
+  ]
+    .filter(Boolean)
+    .join("\n")
+}
+
+function CreateModuleModal({
+  onClose,
+  publish,
+}: {
+  onClose: () => void
+  publish: (entry: CatalogEntry) => void
+}) {
+  const [mode, setMode] = useState<BuilderMode>("Quick")
+  const [name, setName] = useState("")
+  const [description, setDescription] = useState("")
+  const [kind, setKind] = useState<"Module" | "Sub-module">("Module")
+  const [parent, setParent] = useState("")
+  const [color, setColor] = useState<ModuleColor>("blue")
+  const [icon, setIcon] = useState<IconName>("puzzle")
+  const [widgets, setWidgets] = useState<string[]>(["Admin dashboard"])
+  const [permissions, setPermissions] = useState<string[]>(["files.read", "widgets.render"])
+  const [sdkCode, setSdkCode] = useState(sdkSnippet)
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose()
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [onClose])
+
+  const toggleList = (list: string[], item: string, apply: (next: string[]) => void) =>
+    apply(list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
+
+  const moduleOptions = [...seedCatalog]
+  const canPublish = name.trim().length > 2 && (kind === "Module" || parent !== "")
+
+  const doPublish = () => {
+    if (!canPublish) return
+    const entry: CatalogEntry = {
+      id: `mod-${Date.now()}`,
+      name: name.trim(),
+      slug: `com.northstar.${slugify(name)}`,
+      version: "0.1.0",
+      kind,
+      parent: kind === "Sub-module" ? parent : undefined,
+      color,
+      icon,
+      author: "Elena Vasquez",
+      description:
+        description.trim() || "Custom module created with the NEXUS builder.",
+      widgets,
+      permissions,
+      size: mode === "SDK" ? "1.2 MB" : "480 KB",
+      status: "Validated",
+      downloads: 0,
+      updatedAt: "Just now",
+    }
+    publish(entry)
+  }
+
+  return (
+    <div className="modal-scrim" onClick={onClose}>
+      <div
+        className="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Create module"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <header className="modal-head">
+          <span className="app-icon blue">
+            <Icon name="puzzle" size={20} />
+          </span>
+          <div>
+            <h2>Create module</h2>
+            <p>
+              Quick build generates a validated manifest · SDK build gives full
+              control over widgets and API access.
+            </p>
+          </div>
+          <button className="icon-button" aria-label="Close" onClick={onClose}>
+            <Icon name="x" size={15} />
+          </button>
+        </header>
+
+        <nav className="segmented" aria-label="Builder mode">
+          <button
+            className={mode === "Quick" ? "active" : ""}
+            onClick={() => setMode("Quick")}
+          >
+            <Icon name="wand" size={13} />
+            Quick build
+          </button>
+          <button
+            className={mode === "SDK" ? "active" : ""}
+            onClick={() => setMode("SDK")}
+          >
+            <Icon name="code" size={13} />
+            SDK &amp; API
+          </button>
+        </nav>
+
+        <div className="modal-body">
+          {mode === "Quick" ? (
+            <>
+              <div className="builder-form">
+                <label>
+                  <span>Module name *</span>
+                  <input
+                    autoFocus
+                    placeholder="e.g. Weather Desk"
+                    value={name}
+                    onChange={(event) => setName(event.target.value)}
+                  />
+                </label>
+                <label>
+                  <span>Type</span>
+                  <select value={kind} onChange={(event) => setKind(event.target.value as typeof kind)}>
+                    <option value="Module">Standalone module</option>
+                    <option value="Sub-module">Sub-module (extends a module)</option>
+                  </select>
+                </label>
+                {kind === "Sub-module" && (
+                  <label className="full">
+                    <span>Parent module *</span>
+                    <select value={parent} onChange={(event) => setParent(event.target.value)}>
+                      <option value="">Select a module to extend…</option>
+                      {moduleOptions.map((item) => (
+                        <option value={item.name} key={item.id}>
+                          {item.name} ({item.slug})
+                        </option>
+                      ))}
+                    </select>
+                    <small>
+                      Sub-modules inherit the parent manifest and can only add
+                      widgets, actions and notification sources.
+                    </small>
+                  </label>
+                )}
+                <label className="full">
+                  <span>Short description</span>
+                  <textarea
+                    rows={2}
+                    placeholder="What does this module do for your team?"
+                    value={description}
+                    onChange={(event) => setDescription(event.target.value)}
+                  />
+                </label>
+                <div className="full">
+                  <span className="field-label">Widget slots</span>
+                  <div className="chip-row">
+                    {WIDGET_SLOTS.map((slot) => (
+                      <button
+                        key={slot}
+                        type="button"
+                        className={`pick-chip ${widgets.includes(slot) ? "on" : ""}`}
+                        onClick={() => toggleList(widgets, slot, setWidgets)}
+                      >
+                        <Icon name={widgets.includes(slot) ? "check" : "plus"} size={11} />
+                        {slot}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="full">
+                  <span className="field-label">API permissions</span>
+                  <div className="chip-row">
+                    {BUILDER_PERMISSIONS.map((permission) => (
+                      <button
+                        key={permission}
+                        type="button"
+                        className={`pick-chip mono ${permissions.includes(permission) ? "on" : ""}`}
+                        onClick={() => toggleList(permissions, permission, setPermissions)}
+                      >
+                        {permission}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="full">
+                  <span className="field-label">Appearance</span>
+                  <div className="chip-row">
+                    {BUILDER_COLORS.map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        aria-label={`Color ${item}`}
+                        className={`color-dot ${item} ${color === item ? "on" : ""}`}
+                        onClick={() => setColor(item)}
+                      />
+                    ))}
+                    <span className="chip-divider" />
+                    {BUILDER_ICONS.map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        aria-label={`Icon ${item}`}
+                        className={`icon-pick ${icon === item ? "on" : ""}`}
+                        onClick={() => setIcon(item)}
+                      >
+                        <Icon name={item} size={13} />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              <aside className="manifest-preview">
+                <b>nexus.module.yaml</b>
+                <pre>{buildManifest({ name, description, kind, parent, widgets, permissions })}</pre>
+                <small>
+                  Manifest is validated live. Publishing adds the package to the
+                  local module catalog.
+                </small>
+              </aside>
+            </>
+          ) : (
+            <>
+              <div className="sdk-docs">
+                <section>
+                  <h3>1 · Scaffold with the CLI</h3>
+                  <pre className="cli-block">
+                    {cliCommands.map((line) => (
+                      <span key={line}>{`$ ${line}\n`}</span>
+                    ))}
+                  </pre>
+                </section>
+                <section>
+                  <h3>2 · Declare the manifest</h3>
+                  <pre>{manifestSnippet}</pre>
+                </section>
+                <section>
+                  <h3>3 · Register widgets via the SDK</h3>
+                  <p>
+                    Custom modules can mount widgets on admin dashboards and
+                    member workspaces through <code>ctx.widgets.register()</code>,
+                    and call platform APIs (<code>files</code>,{" "}
+                    <code>calendar</code>, <code>notifications</code>) scoped by
+                    the permissions you request.
+                  </p>
+                  <p>
+                    Sub-modules use <code>defineSubModule(parentSlug, …)</code>{" "}
+                    and may only add widgets/actions to an already installed
+                    parent module.
+                  </p>
+                </section>
+              </div>
+              <div className="sdk-editor">
+                <div className="editor-bar">
+                  <span>src/index.ts</span>
+                  <button
+                    className="text-button"
+                    onClick={() => setSdkCode(sdkSnippet)}
+                  >
+                    <Icon name="refresh" size={12} />
+                    Reset template
+                  </button>
+                </div>
+                <textarea
+                  spellCheck={false}
+                  value={sdkCode}
+                  onChange={(event) => setSdkCode(event.target.value)}
+                />
+                <footer>
+                  <span className="editor-status">
+                    <i />
+                    nexus dev · hot-reload connected to nexus-01
+                  </span>
+                  <button
+                    className="secondary-button"
+                    onClick={() => setSdkCode(sdkSnippet)}
+                  >
+                    <Icon name="check" size={12} />
+                    Validate build
+                  </button>
+                </footer>
+              </div>
+            </>
+          )}
+        </div>
+
+        <footer className="modal-foot">
+          <small>
+            Published packages go to the local module catalog and can then be
+            downloaded and deployed to the workspace.
+          </small>
+          <div>
+            <button className="secondary-button" onClick={onClose}>
+              Cancel
+            </button>
+            <button
+              className="install-button"
+              disabled={!canPublish}
+              onClick={doPublish}
+            >
+              <Icon name="upload" size={13} />
+              Publish to local catalog
+            </button>
+          </div>
+        </footer>
+      </div>
+    </div>
+  )
+}
+
+function LocalCatalog({
+  entries,
+  notify,
+  onAddToStore,
+  onDeploy,
+}: {
+  entries: CatalogEntry[]
+  notify: (message: string) => void
+  onAddToStore: (id: string) => void
+  onDeploy: (id: string) => void
+}) {
+  const [filter, setFilter] = useState<"All" | "Module" | "Sub-module">("All")
+  const visible = entries.filter(
+    (entry) => filter === "All" || entry.kind === filter,
+  )
+  return (
+    <section className="catalog-list">
+      {visible.map((entry) => (
+        <article className="catalog-row" key={entry.id}>
+          <span className={`app-icon large ${entry.color}`}>
+            <Icon name={entry.icon} size={22} />
+          </span>
+          <div className="catalog-copy">
+            <b>
+              {entry.name}
+              <small>v{entry.version}</small>
+              {entry.kind === "Sub-module" && (
+                <em>↳ extends {entry.parent}</em>
+              )}
+            </b>
+            <p>{entry.description}</p>
+            <div className="catalog-tags">
+              <code>{entry.slug}</code>
+              {entry.widgets.map((slot) => (
+                <span key={slot} className="tag-chip">
+                  <Icon name="grid" size={10} />
+                  {slot} widget
+                </span>
+              ))}
+              {entry.permissions.map((permission) => (
+                <span className="tag-chip mono" key={permission}>
+                  {permission}
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="catalog-meta">
+            <span className={`status-label ${statusClass(entry.status)}`}>
+              <i />
+              {entry.status}
+            </span>
+            <small>
+              {entry.size} · {entry.downloads} installs
+            </small>
+            <small>by {entry.author} · {entry.updatedAt}</small>
+          </div>
+          <div className="catalog-actions">
+            <button
+              className="secondary-button"
+              onClick={() => notify(`Downloading ${entry.name}.nxpkg…`)}
+            >
+              <Icon name="download" size={12} />
+              Download
+            </button>
+            {entry.status !== "Deployed" && (
+              <button
+                className="secondary-button"
+                onClick={() => onAddToStore(entry.id)}
+              >
+                <Icon name="cloud" size={12} />
+                Add to store
+              </button>
+            )}
+            <button
+              className="install-button"
+              disabled={entry.status === "Deployed"}
+              onClick={() => onDeploy(entry.id)}
+            >
+              <Icon name="rocket" size={12} />
+              {entry.status === "Deployed" ? "Deployed" : "Deploy"}
+            </button>
+          </div>
+        </article>
+      ))}
+      {visible.length === 0 && (
+        <div className="empty-notifications">
+          <Icon name="puzzle" size={24} />
+          <b>Catalog is empty</b>
+          <p>Create a module with the builder and it will appear here.</p>
+        </div>
+      )}
+      <div className="filter-pills catalog-filter">
+        {(["All", "Module", "Sub-module"] as const).map((item) => (
+          <button
+            key={item}
+            className={filter === item ? "active" : ""}
+            onClick={() => setFilter(item)}
+          >
+            {item === "All" ? "All packages" : `${item}s`}
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+function ModuleBuilder({
+  catalog,
+  notify,
+  onPublish,
+  navigate,
+  creating,
+  setCreating,
+}: {
+  catalog: CatalogEntry[]
+  notify: (message: string) => void
+  onPublish: (entry: CatalogEntry) => void
+  navigate: (screen: Screen) => void
+  creating: boolean
+  setCreating: (value: boolean) => void
+}) {
+  const templates = [
+    {
+      name: "Empty module",
+      icon: "puzzle" as IconName,
+      color: "blue" as ModuleColor,
+      text: "Minimal manifest + SDK entrypoint. Start from scratch.",
+    },
+    {
+      name: "Dashboard widget",
+      icon: "grid" as IconName,
+      color: "violet" as ModuleColor,
+      text: "Pre-wired admin.dashboard slot with data-fetch example.",
+    },
+    {
+      name: "Data connector",
+      icon: "cloud" as IconName,
+      color: "cyan" as ModuleColor,
+      text: "Reads external feeds and exposes them through the Nexus API.",
+    },
+    {
+      name: "Sub-module add-on",
+      icon: "blocks" as IconName,
+      color: "orange" as ModuleColor,
+      text: "Extends an installed module with extra widgets and actions.",
+    },
+  ]
+  const openTemplate = (template: (typeof templates)[number]) => {
+    setCreating(true)
+    notify(`Prefilled builder from “${template.name}”`)
+  }
+  return (
+    <>
+      <PageHeading
+        eyebrow="Developer"
+        title="Module builder"
+        description="Create custom modules and sub-modules — quick manifest build or full SDK/API development. Published packages land in the local module catalog."
+        action={
+          <button className="install-button" onClick={() => setCreating(true)}>
+            <Icon name="plus" size={13} />
+            New module
+          </button>
+        }
+      />
+      <section className="template-grid">
+        {templates.map((template) => (
+          <article className="store-card" key={template.name}>
+            <div className="store-card-head">
+              <span className={`app-icon large ${template.color}`}>
+                <Icon name={template.icon} size={22} />
+              </span>
+            </div>
+            <small>Template</small>
+            <h3>{template.name}</h3>
+            <p>{template.text}</p>
+            <button onClick={() => openTemplate(template)}>Use template</button>
+          </article>
+        ))}
+      </section>
+      <div className="section-title">
+        <div>
+          <h2>Local module catalog</h2>
+          <p>
+            {catalog.length} package{catalog.length === 1 ? "" : "s"} · download,
+            deploy or expose to the workspace store
+          </p>
+        </div>
+        <button className="text-button" onClick={() => navigate("Store")}>
+          Open module store <Icon name="chevron" size={13} />
+        </button>
+      </div>
+      <LocalCatalog
+        entries={catalog}
+        notify={notify}
+        onAddToStore={() => notify("Already in the store — manage it under Local Catalog")}
+        onDeploy={() => undefined}
+      />
+      {creating && (
+        <CreateModuleModal
+          onClose={() => setCreating(false)}
+          publish={(entry) => {
+            setCreating(false)
+            onPublish(entry)
+          }}
+        />
+      )}
+    </>
+  )
+}
+
 function Workspace({
   notify,
   navigate,
@@ -600,7 +1369,14 @@ function Workspace({
   )
 }
 
-function MyModules({ notify }: { notify: (message: string) => void }) {
+function MyModules({
+  notify,
+  catalog,
+}: {
+  notify: (message: string) => void
+  catalog: CatalogEntry[]
+}) {
+  const deployed = catalog.filter((entry) => entry.status === "Deployed")
   return (
     <>
       <PageHeading
@@ -651,6 +1427,58 @@ function MyModules({ notify }: { notify: (message: string) => void }) {
             </button>
           </article>
         ))}
+        {deployed.map((entry) => (
+          <article key={entry.id}>
+            <span className={`app-icon large ${entry.color}`}>
+              <Icon name={entry.icon} size={24} />
+            </span>
+            <div className="module-list-copy">
+              <h3>
+                {entry.name}
+                <span className="custom-tag">
+                  <Icon name="puzzle" size={9} />
+                  Custom
+                </span>
+              </h3>
+              <p>{entry.description}</p>
+              {entry.widgets.includes("Member workspace") && (
+                <div className="submodule-chips">
+                  {catalog
+                    .filter(
+                      (child) =>
+                        child.kind === "Sub-module" &&
+                        child.parent === entry.name &&
+                        child.status === "Deployed",
+                    )
+                    .map((child) => (
+                      <button
+                        key={child.id}
+                        className="submodule-chip"
+                        onClick={() => notify(`${child.name} opened`)}
+                      >
+                        <Icon name="blocks" size={10} />
+                        {child.name}
+                      </button>
+                    ))}
+                </div>
+              )}
+            </div>
+            <span className="module-state online">
+              <i />
+              Deployed
+            </span>
+            <div className="module-permission">
+              <small>Source</small>
+              <b>Local catalog</b>
+            </div>
+            <button
+              className="secondary-button"
+              onClick={() => notify(`${entry.name} opened`)}
+            >
+              Open <Icon name="chevron" size={12} />
+            </button>
+          </article>
+        ))}
       </section>
       <section className="panel recent-module-panel">
         <div className="panel-header">
@@ -693,6 +1521,8 @@ function MyModules({ notify }: { notify: (message: string) => void }) {
     </>
   )
 }
+
+type NotificationItem = (typeof ownerNotifications)[number]
 
 function Notifications({
   notify,
@@ -797,9 +1627,124 @@ function Notifications({
   )
 }
 
+function NotificationsPopover({
+  items,
+  readIds,
+  markRead,
+  markAllRead,
+  notify,
+  onClose,
+  openFull,
+}: {
+  items: NotificationItem[]
+  readIds: number[]
+  markRead: (ids: number[]) => void
+  markAllRead: () => void
+  notify: (message: string) => void
+  onClose: () => void
+  openFull: () => void
+}) {
+  const [filter, setFilter] = useState<"All" | "Unread">("All")
+  const visible = items.filter(
+    (item) =>
+      filter === "All" || (item.unread && !readIds.includes(item.id)),
+  )
+  const unreadCount = items.filter(
+    (item) => item.unread && !readIds.includes(item.id),
+  ).length
+  return (
+    <>
+      <button className="notif-scrim" aria-label="Close notifications" onClick={onClose} />
+      <div className="notif-popover" role="dialog" aria-label="Notifications">
+        <header className="notif-popover-head">
+          <b>
+            Notifications
+            {unreadCount > 0 && <span>{unreadCount} new</span>}
+          </b>
+          <div className="notif-filter">
+            {(["All", "Unread"] as const).map((item) => (
+              <button
+                key={item}
+                className={filter === item ? "active" : ""}
+                onClick={() => setFilter(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+          <button
+            className="icon-button"
+            aria-label="Notification settings"
+            onClick={() => notify("Notification settings opened")}
+          >
+            <Icon name="settings" size={13} />
+          </button>
+        </header>
+        <div className="notif-popover-list">
+          {visible.slice(0, 6).map((item) => {
+            const unread = item.unread && !readIds.includes(item.id)
+            return (
+              <button
+                key={item.id}
+                className={`notif-row ${unread ? "unread" : ""}`}
+                onClick={() => markRead([...readIds, item.id])}
+              >
+                <span className={`notification-kind ${item.kind}`}>
+                  <Icon name={item.icon} size={14} />
+                </span>
+                <div>
+                  <b>{item.title}</b>
+                  <p>{item.text}</p>
+                  <small>
+                    <Icon name="clock" size={10} />
+                    {item.time}
+                  </small>
+                </div>
+                {unread && <i className="unread-dot" />}
+              </button>
+            )
+          })}
+          {visible.length === 0 && (
+            <div className="notif-empty">
+              <Icon name="check" size={20} />
+              <b>You’re all caught up</b>
+              <p>New alerts from your modules will show here.</p>
+            </div>
+          )}
+        </div>
+        <footer className="notif-popover-foot">
+          <button onClick={markAllRead}>
+            <Icon name="check" size={12} />
+            Mark all read
+          </button>
+          <button className="primary-link" onClick={openFull}>
+            View all notifications <Icon name="chevron" size={11} />
+          </button>
+        </footer>
+      </div>
+    </>
+  )
+}
+
 function Profile({ notify, role }: { notify: (message: string) => void; role: Role }) {
   const [tab, setTab] = useState("Profile")
   const [twoFactor, setTwoFactor] = useState(false)
+  const [loginAlerts, setLoginAlerts] = useState(true)
+  const [recoveryCodes, setRecoveryCodes] = useState(false)
+  const [sessions, setSessions] = useState([
+    { id: 1, device: "MacBook Pro · Chrome", icon: "monitor" as IconName, place: "Berlin, Germany", time: "Active now", current: true },
+    { id: 2, device: "iPhone 15 · Safari", icon: "phone" as IconName, place: "Berlin, Germany", time: "2 hours ago", current: false },
+    { id: 3, device: "Office PC · Edge", icon: "monitor" as IconName, place: "Munich, Germany", time: "Yesterday, 18:40", current: false },
+    { id: 4, device: "iPad Air · NEXUS app", icon: "globe" as IconName, place: "Lisbon, Portugal", time: "May 12 · unrecognised location", current: false, suspicious: true },
+  ])
+  const revokeSession = (id: number) => {
+    setSessions((current) => current.filter((session) => session.id !== id))
+    notify("Session revoked — the device was signed out")
+  }
+  const signOutOthers = () => {
+    setSessions((current) => current.filter((session) => session.current))
+    notify("Signed out of all other sessions")
+  }
   return (
     <>
       <PageHeading
@@ -932,21 +1877,104 @@ function Profile({ notify, role }: { notify: (message: string) => void; role: Ro
                     }
                   >
                     <i />
-                    {twoFactor ? "Enabled" : "Not enabled"}
+                    {twoFactor ? "Enabled · TOTP app configured" : "Not enabled"}
                   </span>
                 </div>
                 <button
                   className={twoFactor ? "secondary-button" : "primary-button"}
                   onClick={() => {
                     setTwoFactor(!twoFactor)
-                    notify(
-                      twoFactor
-                        ? "Two-factor authentication disabled"
-                        : "Two-factor authentication enabled",
-                    )
+                    if (!twoFactor) {
+                      notify("Scan the QR code in your authenticator app to finish 2FA setup")
+                    } else {
+                      setRecoveryCodes(false)
+                      notify("Two-factor authentication disabled")
+                    }
                   }}
                 >
-                  {twoFactor ? "Manage" : "Set up 2FA"}
+                  {twoFactor ? "Turn off" : "Set up 2FA"}
+                </button>
+              </section>
+              {twoFactor && (
+                <section className="panel twofa-panel">
+                  <div className="settings-title">
+                    <div>
+                      <h2>Finish securing your account</h2>
+                      <p>Extras unlocked once 2FA is on.</p>
+                    </div>
+                  </div>
+                  <div className="twofa-row">
+                    <div>
+                      <b>Authenticator app</b>
+                      <small>Google Authenticator ·•• 7F3A</small>
+                    </div>
+                    <button
+                      className="text-button"
+                      onClick={() => notify("QR code and setup key shown again")}
+                    >
+                      Re-enrol device
+                    </button>
+                  </div>
+                  <div className="twofa-row">
+                    <div>
+                      <b>Recovery codes</b>
+                      <small>
+                        {recoveryCodes
+                          ? "8 single-use codes generated"
+                          : "Generate backup codes in case you lose your phone"}
+                      </small>
+                    </div>
+                    <button
+                      className={recoveryCodes ? "text-button" : "secondary-button"}
+                      onClick={() => {
+                        setRecoveryCodes(true)
+                        notify(
+                          recoveryCodes
+                            ? "New recovery codes generated — old ones are invalid"
+                            : "Recovery codes generated — store them somewhere safe",
+                        )
+                      }}
+                    >
+                      {recoveryCodes ? "Regenerate codes" : "Generate codes"}
+                    </button>
+                  </div>
+                  <div className="twofa-row">
+                    <div>
+                      <b>Alerts on new sign-in</b>
+                      <small>
+                        Email me whenever a device signs in without 2FA
+                      </small>
+                    </div>
+                    <button
+                      className={`toggle ${loginAlerts ? "on" : ""}`}
+                      aria-pressed={loginAlerts}
+                      onClick={() => {
+                        setLoginAlerts(!loginAlerts)
+                        notify(
+                          loginAlerts
+                            ? "New sign-in alerts turned off"
+                            : "New sign-in alerts turned on",
+                        )
+                      }}
+                    >
+                      <span />
+                    </button>
+                  </div>
+                </section>
+              )}
+              <section className="panel security-card">
+                <span className="security-icon">
+                  <Icon name="globe" />
+                </span>
+                <div>
+                  <h2>Passkeys &amp; devices</h2>
+                  <p>Sign in without a password using a saved passkey.</p>
+                </div>
+                <button
+                  className="secondary-button"
+                  onClick={() => notify("Passkey creation started — confirm with Touch ID")}
+                >
+                  Add passkey
                 </button>
               </section>
             </div>
@@ -956,52 +1984,53 @@ function Profile({ notify, role }: { notify: (message: string) => void; role: Ro
               <div className="settings-title">
                 <div>
                   <h2>Active sessions</h2>
-                  <p>Devices currently signed in to your account.</p>
+                  <p>
+                    Devices currently signed in to your account ·{" "}
+                    {sessions.length} session{sessions.length === 1 ? "" : "s"}
+                  </p>
                 </div>
-                <button
-                  className="danger-text"
-                  onClick={() => notify("Other sessions signed out")}
-                >
-                  Sign out others
+                <button className="danger-text" onClick={signOutOthers}>
+                  Sign out all other sessions
                 </button>
               </div>
-              <div className="session-row">
-                <span className="security-icon">
-                  <Icon name="monitor" />
-                </span>
-                <div>
-                  <b>MacBook Pro · Chrome</b>
-                  <p>Berlin, Germany · Current session</p>
+              {sessions.map((session) => (
+                <div className="session-row" key={session.id}>
+                  <span className="security-icon">
+                    <Icon name={session.icon} />
+                  </span>
+                  <div>
+                    <b>{session.device}</b>
+                    <p>
+                      {session.place} · {session.time}
+                    </p>
+                    {session.suspicious && (
+                      <span className="session-warning">
+                        <Icon name="shield" size={10} />
+                        Unrecognised location — review this activity
+                      </span>
+                    )}
+                  </div>
+                  {session.current ? (
+                    <span className="current-session">
+                      <i />
+                      Current
+                    </span>
+                  ) : (
+                    <button
+                      className="secondary-button compact"
+                      onClick={() => revokeSession(session.id)}
+                    >
+                      <Icon name="x" size={11} />
+                      Revoke
+                    </button>
+                  )}
                 </div>
-                <span className="current-session">
-                  <i />
-                  Current
-                </span>
-              </div>
-              <div className="session-row">
-                <span className="security-icon">
-                  <Icon name="monitor" />
-                </span>
-                <div>
-                  <b>iPhone 15 · Safari</b>
-                  <p>Berlin, Germany · 2 hours ago</p>
-                </div>
-                <button className="icon-button">
-                  <Icon name="more" />
-                </button>
-              </div>
-              <div className="session-row">
-                <span className="security-icon">
-                  <Icon name="monitor" />
-                </span>
-                <div>
-                  <b>Office PC · Edge</b>
-                  <p>Berlin, Germany · Yesterday</p>
-                </div>
-                <button className="icon-button">
-                  <Icon name="more" />
-                </button>
-              </div>
+              ))}
+              {sessions.length === 1 && (
+                <p className="sessions-note">
+                  Only your current device remains signed in.
+                </p>
+              )}
             </section>
           )}
         </div>
@@ -1200,13 +2229,32 @@ function Overview({ navigate }: { navigate: (screen: Screen) => void }) {
   )
 }
 
-function ModuleStore({ notify }: { notify: (message: string) => void }) {
+function ModuleStore({
+  notify,
+  catalog,
+}: {
+  notify: (message: string) => void
+  catalog: CatalogEntry[]
+}) {
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState("All")
   const [installed, setInstalled] = useState<Record<string, boolean>>(
     Object.fromEntries(storeApps.map((app) => [app.name, app.installed])),
   )
-  const visible = storeApps.filter(
+  // Custom packages published from the local catalog appear as store entries
+  const customApps: StoreApp[] = catalog
+    .filter((entry) => entry.status === "Published" || entry.status === "Deployed")
+    .map((entry) => ({
+      name: entry.name,
+      icon: entry.icon,
+      color: entry.color,
+      category: entry.kind === "Sub-module" ? "Custom add-on" : "Custom",
+      description: `${entry.description} Built in-house · v${entry.version}`,
+      installed: true,
+      custom: true,
+    }))
+  const allApps: StoreApp[] = [...customApps, ...storeApps]
+  const visible = allApps.filter(
     (app) =>
       (filter === "All" ||
         (filter === "Installed" && installed[app.name]) ||
@@ -1283,7 +2331,7 @@ function ModuleStore({ notify }: { notify: (message: string) => void }) {
       <div className="section-title">
         <div>
           <h2>All modules</h2>
-          <p>{visible.length} of {storeApps.length} shown</p>
+          <p>{visible.length} of {allApps.length} shown</p>
         </div>
       </div>
       <section className="store-grid">
@@ -1768,8 +2816,12 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>("Workspace")
   const [mobileNav, setMobileNav] = useState(false)
   const [profileMenu, setProfileMenu] = useState(false)
+  const [notifOpen, setNotifOpen] = useState(false)
   const [notice, setNotice] = useState("")
   const [readIds, setReadIds] = useState<number[]>([])
+  // Local module catalog — shared so builder, store and member views stay in sync
+  const [catalog, setCatalog] = useState<CatalogEntry[]>(seedCatalog)
+  const [creatingModule, setCreatingModule] = useState(false)
   const noticeTimer = useRef(0)
 
   const notify = (message: string) => {
@@ -1778,6 +2830,18 @@ export default function App() {
     noticeTimer.current = window.setTimeout(() => setNotice(""), 2600)
   }
   useEffect(() => () => window.clearTimeout(noticeTimer.current), [])
+
+  // Close notification popover / profile menu with Escape
+  useEffect(() => {
+    if (!notifOpen && !profileMenu) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return
+      setNotifOpen(false)
+      setProfileMenu(false)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [notifOpen, profileMenu])
 
   const navigate = (next: Screen) => {
     setScreen(next)
@@ -1797,6 +2861,39 @@ export default function App() {
   }
 
   const isOwner = role === "owner"
+
+  // Catalog actions — publish → local catalog → deploy (visible to members) / add to store
+  const publishModule = (entry: CatalogEntry) => {
+    setCatalog((current) => [entry, ...current])
+    notify(`${entry.name} published to the local module catalog`)
+  }
+  const deployModule = (id: string) => {
+    const entry = catalog.find((item) => item.id === id)
+    if (!entry) return
+    setCatalog((current) =>
+      current.map((item) =>
+        item.id === id
+          ? { ...item, status: "Deployed", downloads: item.downloads + 1 }
+          : item,
+      ),
+    )
+    notify(
+      entry.kind === "Sub-module"
+        ? `${entry.name} deployed as an add-on to ${entry.parent}`
+        : `${entry.name} deployed — now visible in member workspaces`,
+    )
+  }
+  const addToStore = (id: string) => {
+    const entry = catalog.find((item) => item.id === id)
+    if (!entry) return
+    setCatalog((current) =>
+      current.map((item) =>
+        item.id === id ? { ...item, status: "Published" } : item,
+      ),
+    )
+    notify(`${entry.name} listed in the Module Store for your team`)
+  }
+
   const user = isOwner
     ? { name: "Elena Vasquez", initials: "EV", email: "elena@northstar.dev", title: "Owner" }
     : { name: "Alex Rivera", initials: "AR", email: "alex@northstar.dev", title: "Team member" }
@@ -1810,7 +2907,11 @@ export default function App() {
       ? "Overview"
       : screen === "Store"
         ? "Module Store"
-        : screen === "Members"
+        : screen === "Catalog"
+          ? "Local Module Catalog"
+          : screen === "Builder"
+            ? "Module Builder"
+            : screen === "Members"
           ? "Members"
           : screen === "Settings"
             ? "Workspace Settings"
@@ -1876,6 +2977,22 @@ export default function App() {
               >
                 <Icon name="cloud" />
                 Module Store<span className="new-pill">New</span>
+              </button>
+              <p>Development</p>
+              <button
+                className={screen === "Builder" ? "active" : ""}
+                onClick={() => navigate("Builder")}
+              >
+                <Icon name="puzzle" />
+                Module Builder
+              </button>
+              <button
+                className={screen === "Catalog" ? "active" : ""}
+                onClick={() => navigate("Catalog")}
+              >
+                <Icon name="book" />
+                Local Catalog
+                <span className="nav-count">{catalog.length}</span>
               </button>
               <button
                 className={screen === "Members" ? "active" : ""}
@@ -2038,17 +3155,39 @@ export default function App() {
               <span>Search workspace</span>
               <kbd>⌘ K</kbd>
             </button>
-            <button
-              className="icon-button notification"
-              aria-label="Notifications"
-              onClick={() => navigate("Notifications")}
-            >
-              <Icon name="bell" size={17} />
-              {unreadCount > 0 && <span className="bell-badge">{unreadCount}</span>}
-            </button>
+            <div className="notif-wrap">
+              <button
+                className="icon-button notification"
+                aria-label="Notifications"
+                aria-haspopup="dialog"
+                aria-expanded={notifOpen}
+                onClick={() => setNotifOpen(!notifOpen)}
+              >
+                <Icon name="bell" size={17} />
+                {unreadCount > 0 && <span className="bell-badge">{unreadCount}</span>}
+              </button>
+              {notifOpen && (
+                <NotificationsPopover
+                  items={feed}
+                  readIds={readIds}
+                  markRead={setReadIds}
+                  markAllRead={() => {
+                    setReadIds(feed.map((item) => item.id))
+                    notify("All notifications marked as read")
+                  }}
+                  notify={notify}
+                  onClose={() => setNotifOpen(false)}
+                  openFull={() => {
+                    setNotifOpen(false)
+                    navigate("Notifications")
+                  }}
+                />
+              )}
+            </div>
             <div className="profile-dropdown-wrap">
               <button
                 className="profile-button"
+                aria-haspopup="menu"
                 aria-expanded={profileMenu}
                 onClick={() => setProfileMenu(!profileMenu)}
               >
@@ -2096,9 +3235,56 @@ export default function App() {
           {!isOwner && screen === "Workspace" && (
             <Workspace notify={notify} navigate={navigate} />
           )}
-          {!isOwner && screen === "Modules" && <MyModules notify={notify} />}
+          {!isOwner && screen === "Modules" && (
+            <MyModules notify={notify} catalog={catalog} />
+          )}
           {isOwner && screen === "Overview" && <Overview navigate={navigate} />}
-          {isOwner && screen === "Store" && <ModuleStore notify={notify} />}
+          {isOwner && screen === "Store" && (
+            <ModuleStore notify={notify} catalog={catalog} />
+          )}
+          {isOwner && screen === "Builder" && (
+            <ModuleBuilder
+              catalog={catalog}
+              notify={notify}
+              onPublish={publishModule}
+              navigate={navigate}
+              creating={creatingModule}
+              setCreating={setCreatingModule}
+            />
+          )}
+          {isOwner && screen === "Catalog" && (
+            <>
+              <PageHeading
+                eyebrow="Development"
+                title="Local module catalog"
+                description="Every custom module and sub-module you build lands here — download packages, deploy them to the workspace or list them in the store."
+                action={
+                  <button
+                    className="install-button"
+                    onClick={() => setCreatingModule(true)}
+                  >
+                    <Icon name="plus" size={13} />
+                    Create module
+                  </button>
+                }
+              />
+              <LocalCatalog
+                entries={catalog}
+                notify={notify}
+                onAddToStore={addToStore}
+                onDeploy={deployModule}
+              />
+            </>
+          )}
+          {creatingModule && (
+            <CreateModuleModal
+              onClose={() => setCreatingModule(false)}
+              publish={(entry) => {
+                setCreatingModule(false)
+                publishModule(entry)
+              }}
+            />
+          )}
           {isOwner && screen === "Members" && <Members notify={notify} />}
           {isOwner && screen === "Settings" && (
             <WorkspaceSettings notify={notify} />
