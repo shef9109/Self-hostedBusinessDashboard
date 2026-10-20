@@ -1,0 +1,10 @@
+{
+  "description": "Provides small businesses with a self-hosted dashboard to monitor key metrics and manage operations efficiently in one centralized platform.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
