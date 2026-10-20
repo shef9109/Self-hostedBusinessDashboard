@@ -1654,7 +1654,7 @@ function NotificationsPopover({
   ).length
   return (
     <>
-      <button className="nav-scrim open-inline" aria-label="Close notifications" onClick={onClose} />
+      <button className="notif-scrim" aria-label="Close notifications" onClick={onClose} />
       <div className="notif-popover" role="dialog" aria-label="Notifications">
         <header className="notif-popover-head">
           <b>
@@ -2831,6 +2831,18 @@ export default function App() {
   }
   useEffect(() => () => window.clearTimeout(noticeTimer.current), [])
 
+  // Close notification popover / profile menu with Escape
+  useEffect(() => {
+    if (!notifOpen && !profileMenu) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return
+      setNotifOpen(false)
+      setProfileMenu(false)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [notifOpen, profileMenu])
+
   const navigate = (next: Screen) => {
     setScreen(next)
     setMobileNav(false)
@@ -3147,6 +3159,7 @@ export default function App() {
               <button
                 className="icon-button notification"
                 aria-label="Notifications"
+                aria-haspopup="dialog"
                 aria-expanded={notifOpen}
                 onClick={() => setNotifOpen(!notifOpen)}
               >
@@ -3174,6 +3187,7 @@ export default function App() {
             <div className="profile-dropdown-wrap">
               <button
                 className="profile-button"
+                aria-haspopup="menu"
                 aria-expanded={profileMenu}
                 onClick={() => setProfileMenu(!profileMenu)}
               >
@@ -3245,10 +3259,13 @@ export default function App() {
                 title="Local module catalog"
                 description="Every custom module and sub-module you build lands here — download packages, deploy them to the workspace or list them in the store."
                 action={
-          <button className="install-button" onClick={() => setCreatingModule(true)}>
-            <Icon name="plus" size={13} />
-            Create module
-          </button>
+                  <button
+                    className="install-button"
+                    onClick={() => setCreatingModule(true)}
+                  >
+                    <Icon name="plus" size={13} />
+                    Create module
+                  </button>
                 }
               />
               <LocalCatalog
@@ -3258,6 +3275,15 @@ export default function App() {
                 onDeploy={deployModule}
               />
             </>
+          )}
+          {creatingModule && (
+            <CreateModuleModal
+              onClose={() => setCreatingModule(false)}
+              publish={(entry) => {
+                setCreatingModule(false)
+                publishModule(entry)
+              }}
+            />
           )}
           {isOwner && screen === "Members" && <Members notify={notify} />}
           {isOwner && screen === "Settings" && (
