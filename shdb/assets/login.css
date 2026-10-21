@@ -1,0 +1,181 @@
+/* ============================================================
+   SHDB — Экран входа (login.html)
+   ============================================================ */
+
+.login-body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 24px;
+  background:
+    radial-gradient(900px 500px at 15% 0%, rgba(59,130,246,.07), transparent 60%),
+    radial-gradient(700px 500px at 90% 100%, rgba(139,92,246,.05), transparent 60%),
+    var(--bg);
+}
+
+.login-wrap {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 0;
+  width: min(960px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 2);
+  box-shadow: var(--shadow), 0 24px 60px rgba(0,0,0,.45);
+  overflow: hidden;
+}
+
+/* ---------------- Левая (бренд) часть ---------------- */
+.login-brand {
+  padding: 40px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  border-right: 1px solid var(--border);
+  background:
+    linear-gradient(180deg, rgba(59,130,246,.05), transparent 40%),
+    var(--surface);
+}
+
+.brand-row { display: flex; align-items: center; gap: 12px; }
+.brand-mark.big {
+  width: 44px; height: 44px;
+  font-size: 16px;
+  border-radius: 12px;
+}
+
+.login-brand h2 { font-size: 22px; font-weight: 700; line-height: 1.3; }
+.login-brand .muted { color: var(--text-dim); font-size: 13px; }
+
+.terminal {
+  margin-top: auto;
+  background: #151515;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-dim);
+  overflow-x: auto;
+}
+.terminal .ok { color: var(--ok); }
+
+.login-foot { font-size: 11px; }
+
+/* ---------------- Правая (форма) часть ---------------- */
+.login-panel { padding: 40px 36px; }
+.login-card h1 { font-size: 20px; font-weight: 650; }
+.login-card > .muted { color: var(--text-dim); font-size: 13px; margin: 4px 0 22px; }
+
+.field { display: block; margin-bottom: 14px; }
+.field span {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.field input {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+}
+.field input::placeholder { color: var(--text-faint); }
+
+.form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 0 18px;
+  font-size: 12.5px;
+}
+.check { display: flex; align-items: center; gap: 7px; color: var(--text-dim); cursor: pointer; }
+.check input { accent-color: var(--accent); }
+.link { color: var(--accent); }
+.link:hover { text-decoration: underline; }
+
+.btn.block { width: 100%; justify-content: center; padding: 10px; font-size: 14px; }
+
+.error-msg {
+  margin-top: 12px;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  color: var(--err);
+  background: rgba(239,68,68,.08);
+  border: 1px solid rgba(239,68,68,.35);
+  border-radius: var(--radius);
+}
+
+/* Разделитель */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 14px;
+  color: var(--text-faint);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.divider::before, .divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* Кнопки быстрого входа по ролям */
+.quick-logins { display: flex; flex-direction: column; gap: 8px; }
+
+.quick-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  text-align: left;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color .15s, transform .1s, box-shadow .15s;
+}
+.quick-btn:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-dim);
+  transform: translateY(-1px);
+}
+.quick-btn .avatar {
+  background: linear-gradient(135deg, var(--g1), var(--g2));
+  width: 34px; height: 34px;
+  font-size: 12px;
+}
+.q-meta { line-height: 1.25; flex: 1; min-width: 0; }
+.q-meta b { display: block; font-size: 13px; font-weight: 600; }
+.q-meta i { font-style: normal; font-size: 11.5px; color: var(--text-faint); }
+
+/* Аккаунт, в который недавно входили */
+.quick-btn.recent { border-color: rgba(59,130,246,.45); }
+.q-recent {
+  font-size: 9px;
+  color: var(--ok);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 50% { opacity: .35; } }
+
+.signup-hint { margin-top: 20px; text-align: center; font-size: 12.5px; }
+
+/* Узкие экраны */
+@media (max-width: 860px) {
+  .login-wrap { grid-template-columns: 1fr; }
+  .login-brand { display: none; }
+}

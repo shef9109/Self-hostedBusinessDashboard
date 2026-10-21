@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SHDB — Вход</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/layout.css">
+  <link rel="stylesheet" href="assets/login.css">
+</head>
+<body class="login-body">
+
+<div class="login-wrap">
+
+  <!-- Левая панель: бренд / технический вайб -->
+  <section class="login-brand">
+    <div class="brand-row">
+      <div class="brand-mark big">SH</div>
+      <div class="brand-name">SHDB<span>Self-Hosted Dashboard</span></div>
+    </div>
+
+    <h2>Модульная платформа<br>для малых команд</h2>
+    <p class="muted">Разворачивается на вашем сервере. Данные остаются у вас.</p>
+
+    <pre class="terminal mono"><code>$ systemctl status shdb
+<span class="ok">●</span> shdb.service — active (running)
+  host: shdb.local · v1.4.2
+  uptime: 18d 4h 12m
+  modules: 12 active / 1 error
+$ _</code></pre>
+
+    <div class="login-foot muted mono">shdb.local · SSH tunnel only</div>
+  </section>
+
+  <!-- Правая панель: форма -->
+  <section class="login-panel">
+    <div class="login-card">
+
+      <h1>Вход в аккаунт</h1>
+      <p class="muted">Авторизуйтесь, чтобы продолжить работу с платформой</p>
+
+      <form id="login-form" autocomplete="off">
+        <label class="field">
+          <span>Электронная почта</span>
+          <input type="email" id="login-email" placeholder="you@shdb.local" required>
+        </label>
+
+        <label class="field">
+          <span>Пароль</span>
+          <input type="password" id="login-pass" placeholder="••••••••" required>
+        </label>
+
+        <div class="form-row">
+          <label class="check">
+            <input type="checkbox" checked> Запомнить меня
+          </label>
+          <a class="link" href="#">Забыли пароль?</a>
+        </div>
+
+        <button type="submit" class="btn primary block">Войти</button>
+
+        <div class="error-msg" id="login-error" hidden>
+          Учётная запись не найдена. Выберите аккаунт ниже — это демо-прототип.
+        </div>
+      </form>
+
+      <div class="divider"><span>войти в аккаунт</span></div>
+
+      <!-- Быстрый вход: те же три роли, что в системе.
+           Отмечены «последний вход», если в этот аккаунт входили ранее. -->
+      <div class="quick-logins" id="quick-logins"></div>
+
+      <p class="signup-hint muted">
+        Нет аккаунта? <a class="link" href="#">Зарегистрироваться</a>
+      </p>
+    </div>
+  </section>
+
+</div>
+
+<script src="assets/shdb.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  const wrap = document.getElementById('quick-logins');
+  const errBox = document.getElementById('login-error');
+
+  // Уже вошли — сразу на дашборд.
+  // (кнопка выхода ведёт сюда с ?out=1, поэтому редирект ставим
+  //  только когда login.html открыт напрямую при активном чипе)
+  if (SHDB.getRole() && !new URLSearchParams(location.search).has('out')) {
+    location.replace(SHDB.ROLES[SHDB.getRole()].home);
+  }
+
+  function relTime(ts) {
+    if (!ts) return null;
+    const m = Math.floor((Date.now() - ts) / 60000);
+    if (m < 1)  return 'только что';
+    if (m < 60) return m + ' мин назад';
+    const h = Math.floor(m / 60);
+    if (h < 24) return h + ' ч назад';
+    return Math.floor(h / 24) + ' дн назад';
+  }
+
+  const COLORS = { owner: ['#3b82f6', '#8b5cf6'], developer: ['#10b981', '#0ea5e9'], member: ['#f59e0b', '#ef4444'] };
+
+  function render() {
+    const last = SHDB.getLastAccess();
+    wrap.innerHTML = '';
+    Object.entries(SHDB.ROLES).forEach(([key, u]) => {
+      const was = last[key];
+      const t = relTime(was);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quick-btn' + (t ? ' recent' : '');
+      btn.dataset.role = key;
+      btn.style.setProperty('--g1', COLORS[key][0]);
+      btn.style.setProperty('--g2', COLORS[key][1]);
+      btn.innerHTML =
+        '<span class="avatar">' + u.initials + '</span>' +
+        '<span class="q-meta"><b>' + u.name + '</b><i>' + u.label +
+          (t ? ' · вход ' + t : '') +
+        '</i></span>' +
+        (t ? '<span class="q-recent" title="Недавно был в сети">●</span>' : '');
+      btn.addEventListener('click', () => {
+        SHDB.setRole(key);
+        location.href = u.home;
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  // Форма: имитация проверки — совпал ли e-mail с одним из демо-аккаунтов
+  document.getElementById('login-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = document.getElementById('login-email').value.trim().toLowerCase();
+    const match = Object.entries(SHDB.ROLES).find(([, u]) => u.email === email);
+    if (match) {
+      SHDB.setRole(match[0]);
+      location.href = match[1].home;
+    } else {
+      errBox.hidden = false;
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
