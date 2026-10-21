@@ -1,0 +1,134 @@
+/* ============================================================
+   SHDB — Экран: Главный дашборд (HOME)
+   Только стили, специфичные для этого экрана
+   ============================================================ */
+
+/* ---- Статистические карточки (верхний ряд) ---- */
+.stat {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stat .label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--text-dim);
+  text-transform: uppercase; letter-spacing: .05em;
+}
+
+.stat .label svg { width: 14px; height: 14px; }
+
+.stat .value {
+  font-size: 26px; font-weight: 700; line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.stat .value small { font-size: 13px; font-weight: 500; color: var(--text-faint); margin-left: 3px; }
+
+.stat .foot {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; color: var(--text-faint);
+}
+
+.trend { font-weight: 600; }
+.trend.up   { color: var(--ok); }
+.trend.down { color: var(--err); }
+.trend.flat { color: var(--idle); }
+
+/* Мини-спарклайн на чистом CSS (столбики) */
+.spark { display: flex; align-items: flex-end; gap: 3px; height: 22px; }
+.spark i {
+  width: 6px; border-radius: 2px;
+  background: var(--accent); opacity: .55;
+}
+.spark i:last-child { opacity: 1; }
+.spark.ok i   { background: var(--ok); }
+.spark.warn i { background: var(--warn); }
+
+/* ---- Список модулей на HOME ---- */
+.module-icon {
+  width: 34px; height: 34px;
+  border-radius: var(--radius);
+  display: grid; place-items: center;
+  font-family: var(--mono);
+  font-size: 13px; font-weight: 700;
+  flex-shrink: 0;
+}
+.module-icon.blue   { background: rgba(59,130,246,.15);  color: var(--accent); }
+.module-icon.green  { background: rgba(16,185,129,.15);  color: var(--ok); }
+.module-icon.amber  { background: rgba(245,158,11,.15);  color: var(--warn); }
+.module-icon.red    { background: rgba(239,68,68,.15);   color: var(--err); }
+.module-icon.gray   { background: rgba(107,114,128,.18); color: var(--text-dim); }
+
+.module-name b { font-weight: 550; }
+.module-name code {
+  font-size: 11px; color: var(--text-faint);
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 4px; padding: 0 5px; margin-left: 6px;
+}
+
+.module-metrics { display: flex; gap: 24px; }
+.module-metrics div { min-width: 110px; }
+.module-metrics span { display: block; font-size: 11px; color: var(--text-faint); margin-bottom: 3px; }
+.module-metrics b { font-size: 12px; font-weight: 550; font-variant-numeric: tabular-nums; }
+
+/* ---- Лента событий / аудита ---- */
+.feed { list-style: none; }
+.feed li {
+  display: flex; gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.feed li:last-child { border-bottom: none; }
+
+.feed time {
+  flex-shrink: 0; width: 52px;
+  font-family: var(--mono); font-size: 11px;
+  color: var(--text-faint); padding-top: 2px;
+}
+
+.feed .lvl {
+  flex-shrink: 0; width: 8px; height: 8px;
+  border-radius: 50%; margin-top: 6px;
+}
+.feed .lvl.ok   { background: var(--ok); }
+.feed .lvl.warn { background: var(--warn); }
+.feed .lvl.err  { background: var(--err); }
+.feed .lvl.info { background: var(--accent); }
+
+.feed .msg b { font-weight: 600; }
+.feed .msg .who { color: var(--text-faint); font-size: 12px; }
+
+/* ---- Ресурсы сервера ---- */
+.res-row { margin-bottom: 14px; }
+.res-row:last-child { margin-bottom: 0; }
+.res-row .res-head {
+  display: flex; justify-content: space-between;
+  font-size: 12px; margin-bottom: 6px;
+}
+.res-row .res-head b { font-weight: 550; color: var(--text-dim); }
+.res-row .res-head span { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* ---- Бэкап-плашка ---- */
+.backup-state { display: flex; align-items: center; gap: 14px; padding: 16px; }
+.backup-ring {
+  width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: conic-gradient(var(--ok) 0 78%, var(--surface-2) 78% 100%);
+  flex-shrink: 0;
+}
+.backup-ring i {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--surface);
+  display: grid; place-items: center;
+  font-size: 11px; font-weight: 600; color: var(--ok);
+  font-style: normal;
+}
+
+/* Двухколоночная зона под статистикой: 2fr / 1fr */
+.home-main {
+  grid-template-columns: 2fr 1fr;
+  align-items: start;
+}
+@media (max-width: 1100px) { .home-main { grid-template-columns: 1fr; } }
