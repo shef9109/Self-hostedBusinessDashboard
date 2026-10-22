@@ -387,3 +387,42 @@ button { cursor: pointer; }
 .usage-copy { display: grid; gap: 4px; }.usage-copy b { font-size: 9px; }.usage-copy span { color: var(--muted); font-size: 7px; }
 
 .notif-scrim { position: fixed; inset: 0; z-index: 35; border: 0; background: transparent; cursor: default; }
+
+/* Sign out item in the profile menu */
+.profile-menu > button.danger-item { color: #e07a86; }
+.profile-menu > button.danger-item:hover { background: #2a1519; color: #ff9aa5; }
+
+/* Login screen — email + password, quick sign-in into demo accounts */
+.login-screen { min-height: 100vh; display: grid; place-items: center; padding: 34px 16px; background: radial-gradient(60% 50% at 50% 0%, #16233a 0%, var(--bg) 70%); }
+.login-card { width: 100%; max-width: 400px; padding: 26px 26px 20px; border: 1px solid #273344; border-radius: 14px; background: #111720; box-shadow: 0 30px 80px #000c; }
+.login-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+.login-brand div { display: grid; gap: 2px; }
+.login-brand b { font-size: 11px; letter-spacing: 1.5px; }
+.login-brand small { color: var(--muted); font-size: 8px; }
+.login-card h1 { margin: 0 0 4px; font-size: 17px; }
+.login-sub { margin: 0 0 18px; color: var(--muted); font-size: 9px; }
+.login-card form { display: grid; gap: 12px; }
+.login-card label { display: grid; gap: 5px; }
+.login-card label > span { color: #8b97a8; font-size: 8px; text-transform: uppercase; letter-spacing: .7px; }
+.login-card input { height: 34px; padding: 0 11px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--text); font-size: 10px; outline: none; }
+.login-card input:focus { border-color: #2f5f9e; box-shadow: 0 0 0 3px #3b82f622; }
+.login-error { padding: 8px 10px; border: 1px solid #552a30; border-radius: 7px; background: #2a1519; color: #ff9aa5; font-size: 8px; }
+.login-submit { height: 36px; margin-top: 2px; border: 0; border-radius: 8px; background: var(--blue-soft-strong, #2563eb); color: #eaf2ff; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 10px; font-weight: 600; cursor: pointer; }
+.login-submit:hover { filter: brightness(1.12); }
+.login-divider { display: flex; align-items: center; gap: 10px; margin: 18px 0 12px; color: #5f6b7c; font-size: 7px; text-transform: uppercase; letter-spacing: .8px; }
+.login-divider::before, .login-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.login-accounts { display: grid; gap: 8px; }
+.login-account { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--text); text-align: left; cursor: pointer; }
+.login-account:hover { background: var(--surface-hover); border-color: #35516f; }
+.login-account > span { width: 30px; height: 30px; border-radius: 8px; background: #344a70; color: #d5e3fa; display: grid; place-items: center; font: 500 9px 'DM Mono'; flex: 0 0 auto; }
+.login-account:nth-child(2) > span { background: #2f5a46; color: #c9efe0; }
+.login-account:nth-child(3) > span { background: #4a3a6b; color: #ddccf8; }
+.login-account > div { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.login-account b { font-size: 9px; }
+.login-account small { color: var(--muted); font-size: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.login-account em { display: flex; align-items: center; gap: 5px; color: #6ea8fe; font-style: normal; font-size: 7px; }
+.login-account em i { width: 5px; height: 5px; border-radius: 50%; background: #22c55e; animation: login-pulse 1.6s infinite; }
+@keyframes login-pulse { 50% { opacity: .35; } }
+.login-account > svg { color: #5f6b7c; flex: 0 0 auto; }
+.login-account.recent { border-color: #2b5a9e; background: #16233a; }
+.login-note { margin: 14px 0 0; text-align: center; color: #5f6b7c; font-size: 7px; }
