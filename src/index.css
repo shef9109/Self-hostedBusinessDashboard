@@ -427,7 +427,7 @@ button { cursor: pointer; }
 .login-account.recent { border-color: #2b5a9e; background: #16233a; }
 .login-note { margin: 14px 0 0; text-align: center; color: #5f6b7c; font-size: 7px; }
 
-/* ============================================================
+
    SHDB HOME — scoped dark theme (port of shdb/ static prototype)
    Active only while the "Home" screen is shown ([data-shdb] on <html>)
    ============================================================ */
@@ -501,6 +501,8 @@ button { cursor: pointer; }
 .sh-alert-icon { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 15px; flex-shrink: 0; }
 .sh-alert.warn .sh-alert-icon { background: rgba(245, 158, 11, .14); color: var(--sh-warn); }
 .sh-alert.err .sh-alert-icon { background: rgba(239, 68, 68, .14); color: var(--sh-err); }
+.sh-alert.info { border-left-color: var(--sh-accent); }
+.sh-alert.info .sh-alert-icon { background: var(--sh-accent-dim); color: var(--sh-accent); }
 .sh-alert-text { flex: 1; min-width: 0; }
 .sh-alert-text b { font-size: 13px; font-weight: 600; display: block; }
 .sh-alert-text p { font-size: 12px; color: var(--sh-text-dim); margin: 2px 0 0; }
@@ -514,6 +516,7 @@ button { cursor: pointer; }
 .sh-stat .foot { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--sh-text-faint); }
 .sh-progress { height: 6px; border-radius: 3px; background: var(--sh-surface-2); overflow: hidden; }
 .sh-progress > i { display: block; height: 100%; border-radius: 3px; background: var(--sh-accent); }
+.sh-progress > i.ok { background: var(--sh-ok); }
 .sh-progress > i.warn { background: var(--sh-warn); }
 .sh-progress > i.err { background: var(--sh-err); }
 .trend { font-weight: 600; }
@@ -553,3 +556,38 @@ button { cursor: pointer; }
 .quick-card { padding: 4px 0; }
 .sh-quick-actions { display: flex; gap: 10px; padding: 14px 16px; flex-wrap: wrap; }
 .sh-quick-actions .sh-btn { flex: 1; justify-content: center; min-width: 160px; }
+
+/* --- role-tweaked home variants (owner / developer / member) --- */
+.sh-home-member-head { display: grid; gap: 4px; }
+.sh-home-member-head h2 { margin: 0; font-size: 18px; font-weight: 650; }
+.sh-home-member-head p { margin: 0; color: var(--sh-text-dim); font-size: 13px; }
+.sh-mine-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.sh-mine-card { background: var(--sh-surface); border: 1px solid var(--sh-border); border-radius: 8px; padding: 14px; display: grid; gap: 9px; box-shadow: var(--sh-shadow); }
+.sh-mine-card header { display: flex; align-items: center; gap: 9px; }
+.sh-mine-icon { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: var(--sh-accent-dim); color: var(--sh-accent); font-size: 16px; flex: 0 0 auto; }
+.sh-mine-card b { font-size: 14px; display: block; }
+.sh-mine-card small { color: var(--sh-text-faint); font-family: var(--sh-mono); font-size: 11px; }
+.sh-mine-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sh-empty-hint { color: var(--sh-text-dim); font-size: 13px; border: 1px dashed var(--sh-border); border-radius: 8px; padding: 14px; text-align: center; }
+
+/* ---- Backups screen (scoped to [data-shdb] via .shdb-home) ---- */
+.sh-card-body.flush { padding: 0; }
+.sh-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sh-table th { text-align: left; font-weight: 550; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--sh-text-faint); padding: 10px 14px; border-bottom: 1px solid var(--sh-border); background: var(--sh-surface-2); }
+.sh-table td { padding: 11px 14px; border-bottom: 1px solid var(--sh-border); color: var(--sh-text-dim); vertical-align: middle; }
+.sh-table tr:last-child td { border-bottom: none; }
+.sh-table tbody tr:hover td { background: rgba(59, 130, 246, .05); }
+.sh-table td:first-child { color: var(--sh-text); font-weight: 550; }
+.sh-table .right { text-align: right; }
+.sh-badge.err > i { width: 6px; height: 6px; border-radius: 50%; background: var(--sh-err); display: inline-block; margin-right: 5px; vertical-align: 1px; }
+.sh-badge.ok > i { width: 6px; height: 6px; border-radius: 50%; background: var(--sh-ok); display: inline-block; margin-right: 5px; vertical-align: 1px; }
+.nav-count.err-count { background: rgba(239, 68, 68, .16); color: #f87171; }
+.rule-card { border-left: 3px solid var(--sh-accent); }
+.rule-321 { display: flex; align-items: center; gap: 16px; }
+.rule-num { font-family: var(--sh-mono); font-size: 22px; font-weight: 700; color: var(--sh-accent); background: var(--sh-accent-dim); border-radius: 8px; padding: 10px 14px; flex: 0 0 auto; }
+.rule-321 b { font-size: 14px; display: block; margin-bottom: 3px; }
+.rule-321 p { margin: 0; font-size: 12.5px; color: var(--sh-text-dim); }
+@media (max-width: 720px) {
+  .sh-table { display: block; overflow-x: auto; }
+  .rule-321 { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
