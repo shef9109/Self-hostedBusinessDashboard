@@ -427,9 +427,10 @@ button { cursor: pointer; }
 .login-account.recent { border-color: #2b5a9e; background: #16233a; }
 .login-note { margin: 14px 0 0; text-align: center; color: #5f6b7c; font-size: 7px; }
 
-
-   SHDB HOME — scoped dark theme (port of shdb/ static prototype)
-   Active only while the "Home" screen is shown ([data-shdb] on <html>)
+/* ============================================================
+   SHDB screens (Home / Backups) — scoped dark theme
+   (port of the shdb/ static prototype)
+   Active only while a SHDB screen is shown ([data-shdb] on <html>)
    ============================================================ */
 [data-shdb] {
   --sh-bg: #1a1a1a;

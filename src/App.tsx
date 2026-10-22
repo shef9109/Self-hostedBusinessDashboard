@@ -3773,9 +3773,9 @@ export default function App() {
   const isOwner = role === "owner"
   const isDeveloper = role === "developer"
 
-  // SHDB HOME — scoped dark theme (port of the static shdb/ prototype)
+  // SHDB screens (Home / Backups) — scoped dark theme (port of the static shdb/ prototype)
   useEffect(() => {
-    if (screen !== "Home") return
+    if (screen !== "Home" && screen !== "Backups") return
     document.documentElement.setAttribute("data-shdb", "")
     return () => document.documentElement.removeAttribute("data-shdb")
   }, [screen])

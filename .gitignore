@@ -1,2 +1,1 @@
-*.patch
-*.bundle
+node_modules/
