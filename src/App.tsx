@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 
 type Role = "member" | "developer" | "owner"
-type MemberScreen = "Workspace" | "Modules" | "Notifications" | "Profile"
+type MemberScreen = "Home" | "Workspace" | "Modules" | "Notifications" | "Profile"
 type DeveloperScreen =
   | "DevWorkspace"
   | "Builder"
@@ -36,7 +36,7 @@ const demoAccounts: Record<Role, {
     initials: "EV",
     title: "Owner",
     jobTitle: "Founder & Owner",
-    homeScreen: "Overview",
+    homeScreen: "Home",
     memberSince: "Mar 2022",
     moduleCount: 7,
   },
@@ -46,7 +46,7 @@ const demoAccounts: Record<Role, {
     initials: "MC",
     title: "Module developer",
     jobTitle: "Platform Engineer",
-    homeScreen: "Builder",
+    homeScreen: "Home",
     memberSince: "Sep 2023",
     moduleCount: 5,
   },
@@ -56,7 +56,7 @@ const demoAccounts: Record<Role, {
     initials: "AR",
     title: "Team member",
     jobTitle: "Product Designer",
-    homeScreen: "Workspace",
+    homeScreen: "Home",
     memberSince: "Jan 2024",
     moduleCount: 4,
   },
@@ -2140,6 +2140,233 @@ function Profile({ notify, role }: { notify: (message: string) => void; role: Ro
 
 /* ---------- Owner (administrator) screens ---------- */
 
+// SHDB HOME screen — port of the static shdb/index.html prototype (dark theme)
+function ShdbHome({
+  notify,
+  navigate,
+  isOwner,
+}: {
+  notify: (message: string) => void
+  navigate: (screen: Screen) => void
+  isOwner: boolean
+}) {
+  const shdbModules = [
+    {
+      icon: "✉",
+      tone: "blue",
+      name: "Почта",
+      version: "v1.4.2",
+      status: "ЖИВОЙ",
+      state: "ok",
+      desc: "Корпоративная почта на своём домене: веб-клиент, алиасы, антиспам.",
+      tags: ["smtp/imap", "dkim", "антиспам"],
+    },
+    {
+      icon: "☁",
+      tone: "green",
+      name: "Облака",
+      version: "v2.0.1",
+      status: "ЖИВОЙ",
+      state: "ok",
+      desc: "Файловое хранилище компании: доступ по ссылкам, синхронизация папок.",
+      tags: ["webdav", "квоты", "версии"],
+    },
+    {
+      icon: "💬",
+      tone: "amber",
+      name: "Чаты",
+      version: "v3.1.0",
+      status: "ОБНОВА",
+      state: "warn",
+      desc: "Внутренний мессенджер: каналы по отделам, личные диалоги, webhook-боты.",
+      tags: ["каналы", "личка", "боты"],
+    },
+    {
+      icon: "📋",
+      tone: "violet",
+      name: "Учёт заявок",
+      version: "v0.3.1",
+      status: "СВОЙ",
+      state: "own",
+      desc: "Самописный модуль: заявки от клиентов, распределение по дежурным, отчёты.",
+      tags: ["тикеты", "срочные", "отчёт"],
+    },
+  ]
+
+  return (
+    <div className="shdb-home" data-shdb>
+      {/* HEADER */}
+      <div className="sh-page-head">
+        <div>
+          <h1>Обзор системы</h1>
+          <p>
+            <code className="sh-inline-code">shdb.local</code> · аптайм 42 дня · 4 модуля активно
+          </p>
+        </div>
+        <div className="sh-page-actions">
+          <button className="sh-btn ghost" onClick={() => notify("Проверка запущена: все модули, диск, бэкапы")}>
+            ↻ Проверить всё
+          </button>
+          <button className="sh-btn primary" onClick={() => navigate("Builder")}>
+            ⚒ Свой модуль
+          </button>
+        </div>
+      </div>
+
+      {/* БЛОК АЛЕРТОВ */}
+      <div className="sh-alerts-row">
+        <div className="sh-card sh-alert warn">
+          <div className="sh-alert-icon">⚠</div>
+          <div className="sh-alert-text">
+            <b>Диск /var/data на 86%</b>
+            <p>Чисти или расширяй. Осталось 72 ГБ — при текущем темпе место закончится через ~9 дней.</p>
+          </div>
+          <div className="sh-alert-actions">
+            <button className="sh-btn sm ghost" onClick={() => notify("Настройки → Хранилище: очистка и ротация логов")}>
+              Подробнее
+            </button>
+          </div>
+        </div>
+        <div className="sh-card sh-alert err">
+          <div className="sh-alert-icon">✗</div>
+          <div className="sh-alert-text">
+            <b>Ночной бэкап почты упал: нет места</b>
+            <p>smtp-backup · 02:00 — ошибка записи на /var/data. Почта не резервировалась последнюю ночь.</p>
+          </div>
+          <div className="sh-alert-actions">
+            <button className="sh-btn sm ghost" onClick={() => notify("smtp-backup перезапущен в ручном режиме")}>
+              Повторить
+            </button>
+            <button className="sh-btn sm ghost" onClick={() => notify("Аудит: запись syslog — ENOSPC на /var/data")}>
+              Подробнее
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* СТАТИСТИКА */}
+      <div className="sh-grid cols-4">
+        <div className="sh-card sh-stat">
+          <div className="label">👥 Юзеры</div>
+          <div className="value">
+            24 <small>/ 50 мест</small>
+          </div>
+          <div className="foot">
+            <span className="muted">за неделю</span>
+            <span className="trend up">+3 новых</span>
+          </div>
+        </div>
+        <div className="sh-card sh-stat">
+          <div className="label">💾 Диск</div>
+          <div className="value">
+            412G <small>/ 500G</small>
+          </div>
+          <div className="sh-progress">
+            <i className="warn" style={{ width: "86%" }} />
+          </div>
+          <div className="foot">
+            <span>Занято 86%</span>
+            <span className="trend down">требует внимания</span>
+          </div>
+        </div>
+        <div className="sh-card sh-stat">
+          <div className="label">📦 Свои модули</div>
+          <div className="value">2</div>
+          <div className="foot">
+            <span>ticketboard, …</span>
+            <a
+              className="trend flat"
+              href="#builder"
+              onClick={(event) => {
+                event.preventDefault()
+                navigate("Builder")
+              }}
+            >
+              в конструктор →
+            </a>
+          </div>
+        </div>
+        <div className="sh-card sh-stat">
+          <div className="label">💾 Последний бэкап</div>
+          <div className="value">
+            2ч <small>назад</small>
+          </div>
+          <div className="foot">
+            <span className="sh-badge err" style={{ padding: "1px 8px" }}>
+              почта упала
+            </span>
+            <span className="trend flat">следующий 02:00</span>
+          </div>
+        </div>
+      </div>
+
+      {/* СЕТКА МОДУЛЕЙ */}
+      <section className="sh-card" style={{ marginBottom: 16 }}>
+        <div className="sh-card-head">
+          <h2>Модули</h2>
+          <button className="sh-btn sm ghost" onClick={() => navigate(isOwner ? "Store" : "Catalog")}>
+            Каталог модулей →
+          </button>
+        </div>
+        <div className="sh-card-body">
+          <div className="sh-module-grid">
+            {shdbModules.map((module) => (
+              <div key={module.name} className={`sh-mod-card${module.state === "warn" ? " updating" : module.state === "own" ? " own" : ""}`}>
+                <div className="sh-mod-head">
+                  <div className={`sh-module-icon ${module.tone}`}>{module.icon}</div>
+                  <div className="sh-mod-title">
+                    <b>{module.name}</b>
+                    <code>{module.version}</code>
+                  </div>
+                  <span className={`sh-badge mod-status ${module.state}`}>{module.status}</span>
+                </div>
+                <p className="sh-mod-desc">{module.desc}</p>
+                <div className="sh-mod-tags">
+                  {module.tags.map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
+                </div>
+                <div className="sh-mod-foot">
+                  <button className="sh-btn sm primary" onClick={() => notify(`${module.name}: открытие интерфейса модуля`)}>
+                    Открыть
+                  </button>
+                  <button
+                    className="sh-btn sm ghost mod-gear"
+                    title="Настройка модуля"
+                    onClick={() => notify(`${module.name}: настройки модуля (${module.version})`)}
+                  >
+                    ⚙
+                  </button>
+                </div>
+              </div>
+            ))}
+            <button className="sh-mod-card add" onClick={() => notify("Мастер установки модуля: каталог или свой манифест")}>
+              <div className="add-plus">+</div>
+              <b>Установить модуль</b>
+              <span className="muted small">из каталога или свой манифест</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* БЫСТРЫЕ ДЕЙСТВИЯ */}
+      <section className="sh-card quick-card">
+        <div className="sh-quick-actions">
+          <button className="sh-btn" onClick={() => notify(isOwner ? "Пользователи → форма приглашения юзера" : "Пригласить юзера может только владелец")}>
+            + Добавить юзера
+          </button>
+          <button className="sh-btn" onClick={() => notify("Мастер установки модуля запущен")}>
+            + Установить модуль
+          </button>
+          <button className="sh-btn" onClick={() => notify("Ручной бэкап всех модулей выполнен (кроме почты — см. алерт)")}>
+            ↻ Бэкап
+          </button>
+        </div>
+      </section>
+    </div>
+  )
+}
+
 function Overview({ navigate }: { navigate: (screen: Screen) => void }) {
   return (
     <>
@@ -3140,6 +3367,13 @@ export default function App() {
   const isOwner = role === "owner"
   const isDeveloper = role === "developer"
 
+  // SHDB HOME — scoped dark theme (port of the static shdb/ prototype)
+  useEffect(() => {
+    if (screen !== "Home") return
+    document.documentElement.setAttribute("data-shdb", "")
+    return () => document.documentElement.removeAttribute("data-shdb")
+  }, [screen])
+
   // Catalog actions — publish → local catalog → deploy (visible to members) / add to store
   const publishModule = (entry: CatalogEntry) => {
     setCatalog((current) => [entry, ...current])
@@ -3182,7 +3416,9 @@ export default function App() {
     (item) => item.unread && !readIds.includes(item.id),
   ).length
 
-  const breadcrumb = isOwner
+  const breadcrumb = screen === "Home"
+    ? "Обзор"
+    : isOwner
     ? screen === "Overview"
       ? "Overview"
       : screen === "Store"
@@ -3295,11 +3531,18 @@ export default function App() {
             <>
               <p>Administration</p>
               <button
+                className={screen === "Home" ? "active" : ""}
+                onClick={() => navigate("Home")}
+              >
+                <Icon name="grid" />
+                Обзор
+              </button>
+              <button
                 className={screen === "Overview" ? "active" : ""}
                 onClick={() => navigate("Overview")}
               >
                 <Icon name="monitor" />
-                Overview
+                Workspace Health
               </button>
               <button
                 className={screen === "Store" ? "active" : ""}
@@ -3375,6 +3618,13 @@ export default function App() {
               </button>
               <p>My space</p>
               <button
+                className={screen === "Home" ? "active" : ""}
+                onClick={() => navigate("Home")}
+              >
+                <Icon name="grid" />
+                Обзор
+              </button>
+              <button
                 className={screen === "DevWorkspace" ? "active" : ""}
                 onClick={() => navigate("DevWorkspace")}
               >
@@ -3400,6 +3650,13 @@ export default function App() {
           ) : (
             <>
               <p>My space</p>
+              <button
+                className={screen === "Home" ? "active" : ""}
+                onClick={() => navigate("Home")}
+              >
+                <Icon name="grid" />
+                Обзор
+              </button>
               <button
                 className={screen === "Workspace" ? "active" : ""}
                 onClick={() => navigate("Workspace")}
@@ -3604,6 +3861,9 @@ export default function App() {
         </header>
 
         <div className="page">
+          {screen === "Home" && (
+            <ShdbHome notify={notify} navigate={navigate} isOwner={isOwner} />
+          )}
           {!isOwner && (screen === "Workspace" || screen === "DevWorkspace") && (
             <Workspace notify={notify} navigate={navigate} />
           )}
