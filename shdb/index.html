@@ -128,211 +128,178 @@
 
     <div class="page-head">
       <div>
-        <h1>Обзор</h1>
-        <p>Состояние платформы и ключевые метрики за последние 24 часа</p>
+        <h1>Обзор системы</h1>
+        <p><code class="inline-code">shdb.local</code> · аптайм 42 дня · 4 модуля активно</p>
       </div>
       <div class="page-actions">
-        <button class="btn ghost">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
-          Обновить
-        </button>
-        <a class="btn primary" href="#">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-          Создать бэкап
-        </a>
+        <button class="btn ghost">↻ Проверить всё</button>
+        <a class="btn primary" href="#">⚒ Свой модуль</a>
       </div>
     </div>
 
-    <!-- Верхний ряд статистики -->
+    <!-- Блок алертов -->
+    <div class="grid alerts-row" style="margin-bottom:16px;">
+
+      <div class="card alert warn">
+        <div class="alert-icon">⚠</div>
+        <div class="alert-text">
+          <b>Диск /var/data на 86%</b>
+          <p>Чисти или расширяй. Осталось 72 ГБ — при текущем темпе место закончится через ~9 дней.</p>
+        </div>
+        <div class="alert-actions">
+          <button class="btn sm ghost">Подробнее</button>
+        </div>
+      </div>
+
+      <div class="card alert err">
+        <div class="alert-icon">✗</div>
+        <div class="alert-text">
+          <b>Ночной бэкап почты упал: нет места</b>
+          <p>smtp-backup · 02:00 — ошибка записи на /var/data. Почта не резервировалась последнюю ночь.</p>
+        </div>
+        <div class="alert-actions">
+          <button class="btn sm ghost">Повторить</button>
+          <button class="btn sm ghost">Подробнее</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Статистика -->
     <div class="grid cols-4" style="margin-bottom:16px;">
 
       <div class="card stat">
-        <div class="label">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-          Модули
-        </div>
-        <div class="value">12 <small>/ 14 установлено</small></div>
+        <div class="label">👥 Юзеры</div>
+        <div class="value">24 <small>/ 50 мест</small></div>
         <div class="foot">
-          <span>2 ждут обновления</span>
-          <span class="trend flat">стабильно</span>
+          <span class="muted">за неделю</span>
+          <span class="trend up">+3 новых</span>
         </div>
       </div>
 
       <div class="card stat">
-        <div class="label">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          Активные пользователи
-        </div>
-        <div class="value">47</div>
+        <div class="label">💾 Диск</div>
+        <div class="value">412G <small>/ 500G</small></div>
+        <div class="progress" style="margin-top:2px;"><i class="warn" style="width:86%"></i></div>
         <div class="foot">
-          <div class="spark"><i style="height:8px"></i><i style="height:12px"></i><i style="height:10px"></i><i style="height:15px"></i><i style="height:13px"></i><i style="height:18px"></i><i style="height:22px"></i></div>
-          <span class="trend up">+12%</span>
+          <span>Занято 86%</span>
+          <span class="trend down">требует внимания</span>
         </div>
       </div>
 
       <div class="card stat">
-        <div class="label">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-          Загрузка CPU
-        </div>
-        <div class="value">34<small>%</small></div>
+        <div class="label">📦 Свои модули</div>
+        <div class="value">2</div>
         <div class="foot">
-          <span>8 ядер · 4× Xeon</span>
-          <span class="trend down">−5%</span>
+          <span>ticketboard, …</span>
+          <a class="trend flat" href="#">в конструктор →</a>
         </div>
       </div>
 
       <div class="card stat">
-        <div class="label">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-          Диск
-        </div>
-        <div class="value">412<small>ГБ из 512</small></div>
-        <div class="progress" style="margin-top:2px;"><i class="warn" style="width:80%"></i></div>
+        <div class="label">💾 Последний бэкап</div>
+        <div class="value">2ч <small>назад</small></div>
         <div class="foot">
-          <span>Занято 80%</span>
-          <span class="trend down">скоро конец</span>
+          <span class="badge err" style="padding:1px 8px;">почта упала</span>
+          <span class="trend flat">следующий 02:00</span>
         </div>
       </div>
     </div>
 
-    <!-- Основной блок: модули + события | правая колонка -->
-    <div class="grid home-main">
-      <div style="display:grid; gap:16px;">
-
-        <!-- Состояние модулей -->
-        <section class="card">
-          <div class="card-head">
-            <h2>Состояние модулей</h2>
-            <a class="btn sm ghost" href="#">Все модули →</a>
-          </div>
-
-          <div class="list-row">
-            <div class="module-icon green">AU</div>
-            <div class="module-name" style="width:190px;"><b>Аутентификация</b><code>auth-core</code></div>
-            <div class="module-metrics right" style="margin-left:0;">
-              <div><span>Статус</span><b class="badge ok" style="padding:1px 8px;">Активен</b></div>
-              <div><span>Запросы/мин</span><b>1 240</b></div>
-              <div><span>Версия</span><b class="mono">2.3.1</b></div>
-            </div>
-          </div>
-
-          <div class="list-row">
-            <div class="module-icon blue">TR</div>
-            <div class="module-name" style="width:190px;"><b>Трекер времени</b><code>timekit</code></div>
-            <div class="module-metrics right" style="margin-left:0;">
-              <div><span>Статус</span><b class="badge ok" style="padding:1px 8px;">Активен</b></div>
-              <div><span>Запросы/мин</span><b>318</b></div>
-              <div><span>Версия</span><b class="mono">1.8.0</b></div>
-            </div>
-          </div>
-
-          <div class="list-row">
-            <div class="module-icon amber">DO</div>
-            <div class="module-name" style="width:190px;"><b>Документооборот</b><code>docflow</code></div>
-            <div class="module-metrics right" style="margin-left:0;">
-              <div><span>Статус</span><b class="badge warn" style="padding:1px 8px;">Обновление</b></div>
-              <div><span>Прогресс</span><b>64%</b></div>
-              <div><span>Версия</span><b class="mono">3.0.0-rc</b></div>
-            </div>
-          </div>
-
-          <div class="list-row">
-            <div class="module-icon red">CH</div>
-            <div class="module-name" style="width:190px;"><b>Мессенджер</b><code>chatterbox</code></div>
-            <div class="module-metrics right" style="margin-left:0;">
-              <div><span>Статус</span><b class="badge err" style="padding:1px 8px;">Ошибка</b></div>
-              <div><span>Запросы/мин</span><b>0</b></div>
-              <div><span>Версия</span><b class="mono">1.2.4</b></div>
-            </div>
-          </div>
-
-          <div class="list-row">
-            <div class="module-icon gray">RS</div>
-            <div class="module-name" style="width:190px;"><b>Складской учёт</b><code>stockroom</code></div>
-            <div class="module-metrics right" style="margin-left:0;">
-              <div><span>Статус</span><b class="badge idle" style="padding:1px 8px;">Неактивен</b></div>
-              <div><span>Остановлен</span><b>3 дня назад</b></div>
-              <div><span>Версия</span><b class="mono">0.9.2</b></div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Лента событий -->
-        <section class="card">
-          <div class="card-head">
-            <h2>Последние события</h2>
-            <a class="btn sm ghost" href="#">Журнал аудита →</a>
-          </div>
-          <ul class="feed">
-            <li>
-              <time>14:22</time><span class="lvl err"></span>
-              <div class="msg"><b>chatterbox:</b> процесс завершился с кодом 137 (OOM). автоматический перезапуск не удался <span class="who">· system</span></div>
-            </li>
-            <li>
-              <time>13:58</time><span class="lvl warn"></span>
-              <div class="msg"><b>docflow:</b> начато обновление до 3.0.0-rc <span class="who">· Elena Vasquez</span></div>
-            </li>
-            <li>
-              <time>12:31</time><span class="lvl ok"></span>
-              <div class="msg"><b>Бэкап:</b> ночной снапшот завершён, 18.4 ГБ → /backups/daily <span class="who">· cron</span></div>
-            </li>
-            <li>
-              <time>11:05</time><span class="lvl info"></span>
-              <div class="msg"><b>Пользователь:</b> добавлен «ivan.petrov», роль — участник <span class="who">· Elena Vasquez</span></div>
-            </li>
-            <li>
-              <time>09:47</time><span class="lvl info"></span>
-              <div class="msg"><b>auth-core:</b> включена обязательная 2FA для администраторов <span class="who">· Elena Vasquez</span></div>
-            </li>
-          </ul>
-        </section>
+    <!-- Сетка модулей -->
+    <section class="card" style="margin-bottom:16px;">
+      <div class="card-head">
+        <h2>Модули</h2>
+        <a class="btn sm ghost" href="#">Каталог модулей →</a>
       </div>
+      <div class="card-body">
+        <div class="grid module-grid">
 
-      <!-- Правая колонка -->
-      <div style="display:grid; gap:16px;">
-
-        <section class="card">
-          <div class="card-head"><h2>Ресурсы сервера</h2><span class="badge ok plain small mono">uptime 18д 4ч</span></div>
-          <div class="card-body">
-            <div class="res-row">
-              <div class="res-head"><b>CPU</b><span>34%</span></div>
-              <div class="progress"><i class="ok" style="width:34%"></i></div>
+          <div class="mod-card">
+            <div class="mod-head">
+              <div class="module-icon blue">✉</div>
+              <div class="mod-title">
+                <b>Почта</b>
+                <code>v1.4.2</code>
+              </div>
+              <span class="badge ok mod-status">ЖИВОЙ</span>
             </div>
-            <div class="res-row">
-              <div class="res-head"><b>RAM</b><span>10.2 / 16 ГБ</span></div>
-              <div class="progress"><i style="width:64%"></i></div>
-            </div>
-            <div class="res-row">
-              <div class="res-head"><b>Диск</b><span>412 / 512 ГБ</span></div>
-              <div class="progress"><i class="warn" style="width:80%"></i></div>
-            </div>
-            <div class="res-row">
-              <div class="res-head"><b>Сеть ↑</b><span>12 Мбит/с</span></div>
-              <div class="progress"><i style="width:12%"></i></div>
+            <p class="mod-desc">Корпоративная почта на своём домене: веб-клиент, алиасы, антиспам.</p>
+            <div class="mod-tags"><span>smtp/imap</span><span>dkim</span><span>антиспам</span></div>
+            <div class="mod-foot">
+              <a class="btn sm primary" href="#">Открыть</a>
+              <button class="btn sm ghost mod-gear" title="Настройка модуля">⚙</button>
             </div>
           </div>
-        </section>
 
-        <section class="card backup-state">
-          <div class="backup-ring"><i>OK</i></div>
-          <div>
-            <b style="font-size:13px;">Последний бэкап сегодня в 12:31</b>
-            <div class="muted small" style="margin-top:2px;">18.4 ГБ · следующий по расписанию — 02:00</div>
-            <a class="btn sm ghost" href="#" style="margin-top:8px;">Настроить расписание →</a>
+          <div class="mod-card">
+            <div class="mod-head">
+              <div class="module-icon green">☁</div>
+              <div class="mod-title">
+                <b>Облака</b>
+                <code>v2.0.1</code>
+              </div>
+              <span class="badge ok mod-status">ЖИВОЙ</span>
+            </div>
+            <p class="mod-desc">Файловое хранилище компании: доступ по ссылкам, синхронизация папок.</p>
+            <div class="mod-tags"><span>webdav</span><span>квоты</span><span>версии</span></div>
+            <div class="mod-foot">
+              <a class="btn sm primary" href="#">Открыть</a>
+              <button class="btn sm ghost mod-gear" title="Настройка модуля">⚙</button>
+            </div>
           </div>
-        </section>
 
-        <section class="card">
-          <div class="card-head"><h2>Быстрые действия</h2></div>
-          <div class="card-body" style="display:grid; gap:8px;">
-            <a class="btn" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>Установить модуль</a>
-            <a class="btn" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>Пригласить пользователя</a>
-            <a class="btn" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Открыть конструктор</a>
+          <div class="mod-card updating">
+            <div class="mod-head">
+              <div class="module-icon amber">💬</div>
+              <div class="mod-title">
+                <b>Чаты</b>
+                <code>v3.1.0</code>
+              </div>
+              <span class="badge warn mod-status">ОБНОВА</span>
+            </div>
+            <p class="mod-desc">Внутренний мессенджер: каналы по отделам, личные диалоги, webhook-боты.</p>
+            <div class="mod-tags"><span>каналы</span><span>личка</span><span>боты</span></div>
+            <div class="mod-foot">
+              <a class="btn sm primary" href="#">Открыть</a>
+              <button class="btn sm ghost mod-gear" title="Настройка модуля">⚙</button>
+            </div>
           </div>
-        </section>
+
+          <div class="mod-card own">
+            <div class="mod-head">
+              <div class="module-icon violet">📋</div>
+              <div class="mod-title">
+                <b>Учёт заявок</b>
+                <code>v0.3.1</code>
+              </div>
+              <span class="badge own mod-status">СВОЙ</span>
+            </div>
+            <p class="mod-desc">Самописный модуль: заявки от клиентов, распределение по дежурным, отчёты.</p>
+            <div class="mod-tags"><span>тикеты</span><span>срочные</span><span>отчёт</span></div>
+            <div class="mod-foot">
+              <a class="btn sm primary" href="#">Открыть</a>
+              <button class="btn sm ghost mod-gear" title="Настройка модуля">⚙</button>
+            </div>
+          </div>
+
+          <a class="mod-card add" href="#">
+            <div class="add-plus">+</div>
+            <b>Установить модуль</b>
+            <span class="muted small">из каталога или свой манифест</span>
+          </a>
+
+        </div>
       </div>
-    </div>
+    </section>
+
+    <!-- Быстрые действия -->
+    <section class="card quick-card">
+      <div class="quick-actions">
+        <a class="btn" href="#">+ Добавить юзера</a>
+        <a class="btn" href="#">+ Установить модуль</a>
+        <a class="btn" href="#">↻ Бэкап</a>
+      </div>
+    </section>
 
   </main>
 </div>

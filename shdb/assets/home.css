@@ -132,3 +132,144 @@
   align-items: start;
 }
 @media (max-width: 1100px) { .home-main { grid-template-columns: 1fr; } }
+
+/* ============================================================
+   HOME v2 — алерты, сетка модулей, быстрые действия
+   ============================================================ */
+
+/* Инлайн-код (shdb.local и т.п.) */
+.inline-code {
+  font-size: 12px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+/* ---- Блок алертов ---- */
+.alerts-row { grid-template-columns: 1fr 1fr; }
+@media (max-width: 1100px) { .alerts-row { grid-template-columns: 1fr; } }
+
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-left-width: 3px;
+  border-left-style: solid;
+}
+.alert.warn { border-left-color: var(--warn); }
+.alert.err  { border-left-color: var(--err); }
+
+.alert-icon {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  display: grid; place-items: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.alert.warn .alert-icon { background: rgba(245,158,11,.14); color: var(--warn); }
+.alert.err  .alert-icon { background: rgba(239,68,68,.14);  color: var(--err); }
+
+.alert-text { flex: 1; min-width: 0; }
+.alert-text b { font-size: 13px; font-weight: 600; display: block; }
+.alert-text p { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+.alert-actions {
+  display: flex; gap: 6px;
+  align-items: center;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+/* ---- Статистика: emoji-подпись ---- */
+.stat .label { font-size: 12px; }
+
+/* ---- Сетка модулей (карточки) ---- */
+.module-grid { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 1100px) { .module-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 760px)  { .module-grid { grid-template-columns: 1fr; } }
+
+.mod-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  transition: border-color .15s ease, transform .15s ease;
+}
+.mod-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+.mod-head { display: flex; align-items: center; gap: 10px; }
+.mod-title { flex: 1; min-width: 0; line-height: 1.25; }
+.mod-title b { font-size: 13px; font-weight: 600; display: block; }
+.mod-title code { font-size: 11px; color: var(--text-faint); }
+
+.mod-status { flex-shrink: 0; font-size: 10px; letter-spacing: .06em; }
+
+/* Фиолетовый вариант иконки + бейдж «свой» */
+.module-icon.violet { background: rgba(139,92,246,.16); color: #a78bfa; }
+.badge.own  { color: #a78bfa; background: rgba(139,92,246,.14); }
+
+.mod-desc {
+  font-size: 12px;
+  color: var(--text-dim);
+  flex: 1;
+}
+
+.mod-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.mod-tags span {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+.mod-foot {
+  display: flex; gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.mod-foot .btn.sm.primary { flex: 1; justify-content: center; }
+.mod-gear { width: 30px; padding: 4px 0; text-align: center; }
+
+/* Карточка в процессе обновления — жёлтая кромка */
+.mod-card.updating { border-color: rgba(245,158,11,.45); }
+.mod-card.own      { border-color: rgba(139,92,246,.4); }
+
+/* Ячейка «установить модуль» */
+.mod-card.add {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  border-style: dashed;
+  color: var(--text);
+}
+.mod-card.add b { font-size: 13px; font-weight: 600; }
+.add-plus {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--accent-dim);
+  color: var(--accent);
+  font-size: 18px; font-weight: 600;
+}
+
+/* ---- Быстрые действия ---- */
+.quick-actions {
+  display: flex;
+  gap: 10px;
+  padding: 14px 16px;
+  flex-wrap: wrap;
+}
+.quick-actions .btn { flex: 1; justify-content: center; min-width: 160px; }
+
+/* Карточка быстрых действий (без card-head) — компактный паддинг */
+.quick-card { padding: 4px 0; }
