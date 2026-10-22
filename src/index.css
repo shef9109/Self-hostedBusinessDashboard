@@ -569,3 +569,25 @@ button { cursor: pointer; }
 .sh-mine-card small { color: var(--sh-text-faint); font-family: var(--sh-mono); font-size: 11px; }
 .sh-mine-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sh-empty-hint { color: var(--sh-text-dim); font-size: 13px; border: 1px dashed var(--sh-border); border-radius: 8px; padding: 14px; text-align: center; }
+
+/* ---- Backups screen (scoped to [data-shdb] via .shdb-home) ---- */
+.sh-card-body.flush { padding: 0; }
+.sh-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sh-table th { text-align: left; font-weight: 550; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--sh-text-faint); padding: 10px 14px; border-bottom: 1px solid var(--sh-border); background: var(--sh-surface-2); }
+.sh-table td { padding: 11px 14px; border-bottom: 1px solid var(--sh-border); color: var(--sh-text-dim); vertical-align: middle; }
+.sh-table tr:last-child td { border-bottom: none; }
+.sh-table tbody tr:hover td { background: rgba(59, 130, 246, .05); }
+.sh-table td:first-child { color: var(--sh-text); font-weight: 550; }
+.sh-table .right { text-align: right; }
+.sh-badge.err > i { width: 6px; height: 6px; border-radius: 50%; background: var(--sh-err); display: inline-block; margin-right: 5px; vertical-align: 1px; }
+.sh-badge.ok > i { width: 6px; height: 6px; border-radius: 50%; background: var(--sh-ok); display: inline-block; margin-right: 5px; vertical-align: 1px; }
+.nav-count.err-count { background: rgba(239, 68, 68, .16); color: #f87171; }
+.rule-card { border-left: 3px solid var(--sh-accent); }
+.rule-321 { display: flex; align-items: center; gap: 16px; }
+.rule-num { font-family: var(--sh-mono); font-size: 22px; font-weight: 700; color: var(--sh-accent); background: var(--sh-accent-dim); border-radius: 8px; padding: 10px 14px; flex: 0 0 auto; }
+.rule-321 b { font-size: 14px; display: block; margin-bottom: 3px; }
+.rule-321 p { margin: 0; font-size: 12.5px; color: var(--sh-text-dim); }
+@media (max-width: 720px) {
+  .sh-table { display: block; overflow-x: auto; }
+  .rule-321 { flex-direction: column; align-items: flex-start; gap: 10px; }
+}

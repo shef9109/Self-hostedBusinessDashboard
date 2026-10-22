@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 
 type Role = "member" | "developer" | "owner"
-type MemberScreen = "Home" | "Workspace" | "Modules" | "Notifications" | "Profile"
+type MemberScreen = "Home" | "Workspace" | "Modules" | "Backups" | "Notifications" | "Profile"
 type DeveloperScreen =
   | "DevWorkspace"
   | "Builder"
   | "Catalog"
+  | "Backups"
   | "Notifications"
   | "Profile"
 type OwnerScreen =
@@ -13,6 +14,7 @@ type OwnerScreen =
   | "Store"
   | "Catalog"
   | "Builder"
+  | "Backups"
   | "Members"
   | "Settings"
   | "Notifications"
@@ -2605,6 +2607,172 @@ function ShdbHome({
   )
 }
 
+// ── Экран «Бэкапы» — роли видят разный набор строк и действий ────────
+const backupRows = [
+  { module: "✉ Почта", last: "—", size: "—", schedule: "03:00", status: "sdox" as const, ownerOnly: false },
+  { module: "☁ Облака", last: "02:14", size: "38G", schedule: "03:00", status: "ok" as const, ownerOnly: false },
+  { module: "💬 Чаты", last: "02:31", size: "2.1G", schedule: "03:00", status: "ok" as const, ownerOnly: false },
+  { module: "📋 Учёт заявок", last: "02:40", size: "12M", schedule: "03:00", status: "ok" as const, ownerOnly: true },
+]
+
+function ShdbBackups({
+  notify,
+  role,
+}: {
+  notify: (message: string) => void
+  role: Role
+}) {
+  const isOwner = role === "owner"
+  const isDeveloper = role === "developer"
+  // Участник: только модули, к которым у него доступ (демо-назначение как на Home)
+  const memberAccess = ["Почта", "Облака", "Чаты"]
+  const rows = backupRows.filter((row) => {
+    if (isOwner || isDeveloper) return true
+    return memberAccess.some((name) => row.module.includes(name))
+  })
+
+  return (
+    <div className="shdb-home" data-shdb>
+      {/* HEADER */}
+      <div className="sh-page-head">
+        <div>
+          <h1>Бэкапы</h1>
+          <p>
+            <code className="sh-inline-code">/var/backups/shdb</code> ·{" "}
+            {isOwner
+              ? "4 модуля в расписании · последний прогон 02:00–02:40"
+              : isDeveloper
+                ? "расписание управляется владельцем · read-only + повтор своих"
+                : "только ваши модули · восстановление — через администратора"}
+          </p>
+        </div>
+        <div className="sh-page-actions">
+          {(isOwner || isDeveloper) && (
+            <button
+              className="sh-btn primary"
+              onClick={() =>
+                notify(
+                  isOwner
+                    ? "Ручной прогон бэкапа запущен: все модули (почта — приоритет)"
+                    : "Прогон бэкапа ваших модулей (auth-core, ticketboard) запущен"
+                )
+              }
+            >
+              ↻ Бэкапнуть щас
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* АЛЕРТ для владельца — связан с HOME */}
+      {isOwner && (
+        <div className="sh-alerts-row">
+          <div className="sh-card sh-alert err">
+            <div className="sh-alert-icon">✗</div>
+            <div className="sh-alert-text">
+              <b>smtp-backup упал в 02:00: ENOSPC на /var/data</b>
+              <p>Почта не резервировалась последнюю ночь. Освободите место или расширьте том, затем повторите.</p>
+            </div>
+            <div className="sh-alert-actions">
+              <button className="sh-btn sm ghost" onClick={() => notify("smtp-backup перезапущен вручную")}>
+                Повторить
+              </button>
+              <button className="sh-btn sm ghost" onClick={() => notify("syslog: nightly@02:00 exit=70 (ENOSPC)")}>
+                Подробнее
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ТАБЛИЦА */}
+      <section className="sh-card" style={{ marginBottom: 16 }}>
+        <div className="sh-card-head">
+          <h2>Расписание и состояние</h2>
+          {!isOwner && (
+            <span className="muted small">
+              {isDeveloper ? "откат — по запросу владельца" : "просмотр"}
+            </span>
+          )}
+        </div>
+        <div className="sh-card-body flush">
+          <table className="sh-table">
+            <thead>
+              <tr>
+                <th>Модуль</th>
+                <th>Последний</th>
+                <th>Размер</th>
+                <th>Расписание</th>
+                <th>Статус</th>
+                <th className="right">Действия</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => {
+                const failed = row.status === "sdox"
+                return (
+                  <tr key={row.module}>
+                    <td>{row.module}</td>
+                    <td><code className="sh-inline-code">{row.last}</code></td>
+                    <td><code className="sh-inline-code">{row.size}</code></td>
+                    <td><code className="sh-inline-code">{row.schedule}</code></td>
+                    <td>
+                      {failed ? (
+                        <span className="sh-badge err"><i />СДОХ</span>
+                      ) : (
+                        <span className="sh-badge ok"><i />ОК</span>
+                      )}
+                    </td>
+                    <td className="right">
+                      {failed ? (
+                        <button
+                          className="sh-btn sm ghost"
+                          disabled={!isOwner}
+                          title={isOwner ? undefined : "Повтор ночных бэкапов — только владелец"}
+                          onClick={() => notify("smtp-backup перезапущен вручную")}
+                        >
+                          Повторить
+                        </button>
+                      ) : isOwner ? (
+                        <button
+                          className="sh-btn sm ghost"
+                          onClick={() => notify(`Откат ${row.module} на снапшот ${row.last} требует подтверждения в Настройках → Безопасность`)}
+                        >
+                          Откатить
+                        </button>
+                      ) : (
+                        <button
+                          className="sh-btn sm ghost"
+                          onClick={() => notify(`Запрос на откат ${row.module} отправлен владельцу`)}
+                        >
+                          Запросить откат
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {/* ПРАВИЛО 3-2-1 */}
+      <section className="sh-card rule-card">
+        <div className="sh-card-body">
+          <div className="rule-321">
+            <div className="rule-num">3·2·1</div>
+            <div>
+              <b>Три копии, два носителя, одна вне площадки.</b>
+              <p>Шифрование AES-256. Ключи — только у владельца; разработчик и участник работают через запросы.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  )
+}
+
 function Overview({ navigate }: { navigate: (screen: Screen) => void }) {
   return (
     <>
@@ -3656,7 +3824,9 @@ export default function App() {
 
   const breadcrumb = screen === "Home"
     ? "Обзор"
-    : isOwner
+    : screen === "Backups"
+      ? "Бэкапы"
+      : isOwner
     ? screen === "Overview"
       ? "Overview"
       : screen === "Store"
@@ -3806,6 +3976,14 @@ export default function App() {
                 <span className="nav-count">{catalog.length}</span>
               </button>
               <button
+                className={screen === "Backups" ? "active" : ""}
+                onClick={() => navigate("Backups")}
+              >
+                <Icon name="download" />
+                Бэкапы
+                <span className="nav-count err-count">1</span>
+              </button>
+              <button
                 className={screen === "Members" ? "active" : ""}
                 onClick={() => navigate("Members")}
               >
@@ -3870,6 +4048,13 @@ export default function App() {
                 My Workspace
               </button>
               <button
+                className={screen === "Backups" ? "active" : ""}
+                onClick={() => navigate("Backups")}
+              >
+                <Icon name="download" />
+                Бэкапы
+              </button>
+              <button
                 className={screen === "Notifications" ? "active" : ""}
                 onClick={() => navigate("Notifications")}
               >
@@ -3908,6 +4093,13 @@ export default function App() {
               >
                 <Icon name="cloud" />
                 My Modules<span className="nav-count">{modules.length}</span>
+              </button>
+              <button
+                className={screen === "Backups" ? "active" : ""}
+                onClick={() => navigate("Backups")}
+              >
+                <Icon name="download" />
+                Бэкапы
               </button>
               <button
                 className={screen === "Notifications" ? "active" : ""}
@@ -4102,6 +4294,7 @@ export default function App() {
           {screen === "Home" && (
             <ShdbHome notify={notify} navigate={navigate} role={role} />
           )}
+          {screen === "Backups" && <ShdbBackups notify={notify} role={role} />}
           {!isOwner && (screen === "Workspace" || screen === "DevWorkspace") && (
             <Workspace notify={notify} navigate={navigate} />
           )}
