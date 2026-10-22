@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 
-type Role = "member" | "owner"
+type Role = "member" | "developer" | "owner"
 type MemberScreen = "Workspace" | "Modules" | "Notifications" | "Profile"
+type DeveloperScreen =
+  | "DevWorkspace"
+  | "Builder"
+  | "Catalog"
+  | "Notifications"
+  | "Profile"
 type OwnerScreen =
   | "Overview"
   | "Store"
@@ -11,8 +17,51 @@ type OwnerScreen =
   | "Settings"
   | "Notifications"
   | "Profile"
-type Screen = MemberScreen | OwnerScreen
-type IconName = "activity" | "apps" | "bell" | "blocks" | "book" | "calendar" | "chat" | "check" | "chevron" | "clock" | "cloud" | "code" | "download" | "eye" | "files" | "filter" | "gauge" | "globe" | "grid" | "help" | "key" | "lock" | "mail" | "map" | "menu" | "monitor" | "more" | "phone" | "plus" | "puzzle" | "refresh" | "rocket" | "search" | "settings" | "shield" | "star" | "trash" | "upload" | "user" | "wand" | "x"
+type Screen = MemberScreen | DeveloperScreen | OwnerScreen
+
+// Demo accounts — the three roles you can sign in as from the login screen
+const demoAccounts: Record<Role, {
+  name: string
+  email: string
+  initials: string
+  title: string
+  jobTitle: string
+  homeScreen: Screen
+  memberSince: string
+  moduleCount: number
+}> = {
+  owner: {
+    name: "Elena Vasquez",
+    email: "elena@northstar.dev",
+    initials: "EV",
+    title: "Owner",
+    jobTitle: "Founder & Owner",
+    homeScreen: "Overview",
+    memberSince: "Mar 2022",
+    moduleCount: 7,
+  },
+  developer: {
+    name: "Marcus Chen",
+    email: "marcus@northstar.dev",
+    initials: "MC",
+    title: "Module developer",
+    jobTitle: "Platform Engineer",
+    homeScreen: "Builder",
+    memberSince: "Sep 2023",
+    moduleCount: 5,
+  },
+  member: {
+    name: "Alex Rivera",
+    email: "alex@northstar.dev",
+    initials: "AR",
+    title: "Team member",
+    jobTitle: "Product Designer",
+    homeScreen: "Workspace",
+    memberSince: "Jan 2024",
+    moduleCount: 4,
+  },
+}
+type IconName = "activity" | "apps" | "bell" | "blocks" | "book" | "calendar" | "chat" | "check" | "chevron" | "clock" | "cloud" | "code" | "download" | "eye" | "files" | "filter" | "gauge" | "globe" | "grid" | "help" | "key" | "lock" | "logout" | "mail" | "map" | "menu" | "monitor" | "more" | "phone" | "plus" | "puzzle" | "refresh" | "rocket" | "search" | "settings" | "shield" | "star" | "trash" | "upload" | "user" | "wand" | "x"
 
 const paths: Record<IconName, ReactNode> = {
   apps: (
@@ -90,6 +139,12 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <rect x="4" y="10" width="16" height="11" rx="2" />
       <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+    </>
+  ),
+  logout: (
+    <>
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <path d="m16 17 5-5-5-5M21 12H9" />
     </>
   ),
   mail: (
@@ -554,6 +609,46 @@ const ownerNotifications = [
     text: "Tom Fischer signed in from a new IP range (Amsterdam, NL).",
     time: "May 19",
     icon: "shield" as IconName,
+    kind: "security",
+    unread: false,
+  },
+]
+
+// Developer feed — build pipelines and catalog reviews
+const developerNotifications = [
+  {
+    id: 201,
+    title: "Build failed for chatterbox",
+    text: "npm run build exited with code 1 — missing peer dependency nexus-sdk@2.4.",
+    time: "12 min ago",
+    icon: "code" as IconName,
+    kind: "update",
+    unread: true,
+  },
+  {
+    id: 202,
+    title: "Sub-module review requested",
+    text: "Elena asked you to review the kanban-lite sub-module before deploying it to members.",
+    time: "1 hour ago",
+    icon: "puzzle" as IconName,
+    kind: "files",
+    unread: true,
+  },
+  {
+    id: 203,
+    title: "SDK update available",
+    text: "nexus-sdk 2.5.0 adds widget lifecycle hooks and a faster dev server.",
+    time: "Yesterday",
+    icon: "refresh" as IconName,
+    kind: "update",
+    unread: true,
+  },
+  {
+    id: 204,
+    title: "docflow deployed to staging",
+    text: "Version 1.9.0-rc.2 is live on nexus-staging for testing.",
+    time: "May 19",
+    icon: "rocket" as IconName,
     kind: "security",
     unread: false,
   },
@@ -1536,7 +1631,12 @@ function Notifications({
   markRead: (ids: number[]) => void
 }) {
   const [filter, setFilter] = useState("All")
-  const items = role === "owner" ? ownerNotifications : notifications
+  const items =
+    role === "owner"
+      ? ownerNotifications
+      : role === "developer"
+        ? developerNotifications
+        : notifications
   const visible = items.filter(
     (item) =>
       filter === "All" ||
@@ -1553,7 +1653,9 @@ function Notifications({
         description={
           role === "owner"
             ? "Updates from workspace modules, members, and billing."
-            : "Updates from your modules, team, and account."
+            : role === "developer"
+              ? "Builds, catalog reviews, and SDK updates for your modules."
+              : "Updates from your modules, team, and account."
         }
         action={
           <button
@@ -1745,6 +1847,8 @@ function Profile({ notify, role }: { notify: (message: string) => void; role: Ro
     setSessions((current) => current.filter((session) => session.current))
     notify("Signed out of all other sessions")
   }
+  const account = demoAccounts[role]
+  const [first, ...rest] = account.name.split(" ")
   return (
     <>
       <PageHeading
@@ -1754,27 +1858,29 @@ function Profile({ notify, role }: { notify: (message: string) => void; role: Ro
       />
       <div className="profile-layout">
         <aside className="profile-summary panel">
-          <span className="large-avatar">
-            {role === "owner" ? "EV" : "AR"}
+          <span className={`large-avatar${role === "owner" ? " violet" : ""}`}>
+            {account.initials}
             <i />
           </span>
-          <h2>{role === "owner" ? "Elena Vasquez" : "Alex Rivera"}</h2>
-          <p>{role === "owner" ? "Workspace Owner" : "Product Designer"}</p>
-          <small>
-            {role === "owner" ? "elena@northstar.dev" : "alex@northstar.dev"}
-          </small>
+          <h2>{account.name}</h2>
+          <p>{account.jobTitle}</p>
+          <small>{account.email}</small>
           <span className="member-pill">
-            <Icon name={role === "owner" ? "shield" : "user"} size={12} />
-            {role === "owner" ? "Owner · full access" : "Team member"}
+            <Icon name={role === "member" ? "user" : role === "developer" ? "code" : "shield"} size={12} />
+            {role === "owner"
+              ? "Owner · full access"
+              : role === "developer"
+                ? "Developer · build access"
+                : "Team member"}
           </span>
           <div className="profile-meta">
             <div>
               <span>Member since</span>
-              <b>{role === "owner" ? "Mar 2022" : "Jan 2024"}</b>
+              <b>{account.memberSince}</b>
             </div>
             <div>
-              <span>{role === "owner" ? "Modules managed" : "Assigned modules"}</span>
-              <b>{role === "owner" ? "7" : "4"}</b>
+              <span>{role === "member" ? "Assigned modules" : "Modules managed"}</span>
+              <b>{account.moduleCount}</b>
             </div>
             <div>
               <span>Last active</span>
@@ -1805,20 +1911,15 @@ function Profile({ notify, role }: { notify: (message: string) => void; role: Ro
               <div className="form-grid">
                 <label>
                   <span>First name</span>
-                  <input defaultValue={role === "owner" ? "Elena" : "Alex"} />
+                  <input defaultValue={first} />
                 </label>
                 <label>
                   <span>Last name</span>
-                  <input defaultValue={role === "owner" ? "Vasquez" : "Rivera"} />
+                  <input defaultValue={rest.join(" ")} />
                 </label>
                 <label className="full">
                   <span>Email address</span>
-                  <input
-                    defaultValue={
-                      role === "owner" ? "elena@northstar.dev" : "alex@northstar.dev"
-                    }
-                    disabled
-                  />
+                  <input defaultValue={account.email} disabled />
                   <small>
                     {role === "owner"
                       ? "Workspace owners can change this in billing settings."
@@ -1827,9 +1928,7 @@ function Profile({ notify, role }: { notify: (message: string) => void; role: Ro
                 </label>
                 <label className="full">
                   <span>Job title</span>
-                  <input
-                    defaultValue={role === "owner" ? "Founder & Owner" : "Product Designer"}
-                  />
+                  <input defaultValue={account.jobTitle} />
                 </label>
               </div>
               <div className="form-actions">
@@ -2811,9 +2910,163 @@ function WorkspaceSettings({ notify }: { notify: (message: string) => void }) {
   )
 }
 
+// Login screen — email + password form, and quick sign-in buttons for the
+// demo accounts you've used before (recent ones are highlighted).
+function Login({
+  accounts,
+  email,
+  setEmail,
+  error,
+  onSubmitEmail,
+  quickSignIn,
+}: {
+  accounts: Record<Role, { name: string; email: string; initials: string; title: string }>
+  email: string
+  setEmail: (value: string) => void
+  error: string
+  onSubmitEmail: () => void
+  quickSignIn: (role: Role) => void
+}) {
+  const [password, setPassword] = useState("")
+  // Remember which accounts were signed into recently (persisted session)
+  const recent = (() => {
+    try {
+      const raw = window.localStorage.getItem("nexus-session")
+      return (raw ? JSON.parse(raw)?.recent : null) ?? {}
+    } catch {
+      return {}
+    }
+  })() as Partial<Record<Role, number>>
+  const agoLabel = (ts?: number) => {
+    if (!ts) return ""
+    const minutes = Math.max(1, Math.round((Date.now() - ts) / 60000))
+    if (minutes < 60) return `signed in ${minutes} min ago`
+    const hours = Math.round(minutes / 60)
+    if (hours < 24) return `signed in ${hours} h ago`
+    return `signed in ${Math.round(hours / 24)} d ago`
+  }
+  const roles = Object.keys(accounts) as Role[]
+  return (
+    <div className="login-screen">
+      <div className="login-card">
+        <div className="login-brand">
+          <span className="brand-symbol">
+            <i />
+            <i />
+            <i />
+          </span>
+          <div>
+            <b>NEXUS OS</b>
+            <small>Northstar Labs workspace</small>
+          </div>
+        </div>
+        <h1>Sign in</h1>
+        <p className="login-sub">Use your Northstar Labs account to open your workspace.</p>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            onSubmitEmail()
+          }}
+        >
+          <label>
+            <span>Email</span>
+            <input
+              type="email"
+              placeholder="you@northstar.dev"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              autoFocus
+            />
+          </label>
+          <label>
+            <span>Password</span>
+            <input
+              type="password"
+              placeholder="••••••••"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          </label>
+          {error && <div className="login-error">{error}</div>}
+          <button className="login-submit" type="submit">
+            <Icon name="lock" size={14} />
+            Sign in
+          </button>
+        </form>
+        <div className="login-divider">
+          <span>or enter an account you used recently</span>
+        </div>
+        <div className="login-accounts">
+          {roles.map((key) => {
+            const account = accounts[key]
+            const wasRecent = Boolean(recent[key])
+            return (
+              <button
+                key={key}
+                className={`login-account ${wasRecent ? "recent" : ""}`}
+                onClick={() => quickSignIn(key)}
+              >
+                <span>{account.initials}</span>
+                <div>
+                  <b>{account.name}</b>
+                  <small>
+                    {account.title} · {account.email}
+                  </small>
+                  {wasRecent && (
+                    <em>
+                      <i />
+                      {agoLabel(recent[key])}
+                    </em>
+                  )}
+                </div>
+                <Icon name="chevron" size={13} />
+              </button>
+            )
+          })}
+        </div>
+        <p className="login-note">
+          Interactive prototype — any password works; pick a demo account to explore its role.
+        </p>
+      </div>
+    </div>
+  )
+}
+
+// Sign-in helpers — remember which demo accounts were used recently (login screen)
+const persistSession = (next: Role) => {
+  try {
+    const raw = window.localStorage.getItem("nexus-session")
+    const session = raw ? JSON.parse(raw) : {}
+    const recent: Record<string, number> = session.recent ?? {}
+    recent[next] = Date.now()
+    window.localStorage.setItem(
+      "nexus-session",
+      JSON.stringify({ current: next, recent }),
+    )
+  } catch {
+    /* demo storage is best-effort */
+  }
+}
+
 export default function App() {
-  const [role, setRole] = useState<Role>("member")
-  const [screen, setScreen] = useState<Screen>("Workspace")
+  // Demo session — persisted so a reload keeps you signed in (Figma preview friendly)
+  const [signedIn, setSignedIn] = useState(() => {
+    try {
+      return window.localStorage.getItem("nexus-session") !== null
+    } catch {
+      return false
+    }
+  })
+  const [role, setRole] = useState<Role>(() => {
+    try {
+      const raw = window.localStorage.getItem("nexus-session")
+      const current = raw ? JSON.parse(raw)?.current : null
+      return current === "owner" || current === "developer" ? current : "member"
+    } catch {
+      return "member"
+    }
+  })
+  const [screen, setScreen] = useState<Screen>(() => demoAccounts[role].homeScreen)
   const [mobileNav, setMobileNav] = useState(false)
   const [profileMenu, setProfileMenu] = useState(false)
   const [notifOpen, setNotifOpen] = useState(false)
@@ -2822,6 +3075,9 @@ export default function App() {
   // Local module catalog — shared so builder, store and member views stay in sync
   const [catalog, setCatalog] = useState<CatalogEntry[]>(seedCatalog)
   const [creatingModule, setCreatingModule] = useState(false)
+  // Login screen form state (demo — any password works)
+  const [loginEmail, setLoginEmail] = useState("")
+  const [loginError, setLoginError] = useState("")
   const noticeTimer = useRef(0)
 
   const notify = (message: string) => {
@@ -2853,14 +3109,36 @@ export default function App() {
   const switchRole = (next: Role) => {
     if (next === role) return
     setRole(next)
-    setScreen(next === "owner" ? "Overview" : "Workspace")
+    setScreen(demoAccounts[next].homeScreen)
     setReadIds([])
     setProfileMenu(false)
     setMobileNav(false)
-    notify(next === "owner" ? "Signed in as Elena · Owner" : "Signed in as Alex · Team member")
+    persistSession(next)
+    notify(
+      `Signed in as ${demoAccounts[next].name.split(" ")[0]} · ${demoAccounts[next].title}`,
+    )
+  }
+
+  // Sign out — returns to the login screen; recent account is remembered
+  const signOut = () => {
+    try {
+      const raw = window.localStorage.getItem("nexus-session")
+      const session = raw ? JSON.parse(raw) : {}
+      window.localStorage.setItem(
+        "nexus-session",
+        JSON.stringify({ ...session, current: null }),
+      )
+    } catch {
+      /* demo storage is best-effort */
+    }
+    setSignedIn(false)
+    setProfileMenu(false)
+    setNotifOpen(false)
+    notify("Signed out of demo session")
   }
 
   const isOwner = role === "owner"
+  const isDeveloper = role === "developer"
 
   // Catalog actions — publish → local catalog → deploy (visible to members) / add to store
   const publishModule = (entry: CatalogEntry) => {
@@ -2894,10 +3172,12 @@ export default function App() {
     notify(`${entry.name} listed in the Module Store for your team`)
   }
 
-  const user = isOwner
-    ? { name: "Elena Vasquez", initials: "EV", email: "elena@northstar.dev", title: "Owner" }
-    : { name: "Alex Rivera", initials: "AR", email: "alex@northstar.dev", title: "Team member" }
-  const feed = isOwner ? ownerNotifications : notifications
+  const user = demoAccounts[role]
+  const feed = isOwner
+    ? ownerNotifications
+    : isDeveloper
+      ? developerNotifications
+      : notifications
   const unreadCount = feed.filter(
     (item) => item.unread && !readIds.includes(item.id),
   ).length
@@ -2918,13 +3198,57 @@ export default function App() {
             : screen === "Profile"
               ? "Profile & Settings"
               : screen
-    : screen === "Workspace"
-      ? "My Workspace"
-      : screen === "Modules"
-        ? "My Modules"
-        : screen === "Profile"
-          ? "Profile & Settings"
-          : screen
+    : isDeveloper
+      ? screen === "DevWorkspace"
+        ? "My Workspace"
+        : screen === "Builder"
+          ? "Module Builder"
+          : screen === "Catalog"
+            ? "Local Module Catalog"
+            : screen === "Profile"
+              ? "Profile & Settings"
+              : screen
+      : screen === "Workspace"
+        ? "My Workspace"
+        : screen === "Modules"
+          ? "My Modules"
+          : screen === "Profile"
+            ? "Profile & Settings"
+            : screen
+
+  // Sign in from the login screen — quick buttons or email match on demo accounts
+  const signIn = (next: Role) => {
+    persistSession(next)
+    setRole(next)
+    setScreen(demoAccounts[next].homeScreen)
+    setReadIds([])
+    setSignedIn(true)
+    setLoginError("")
+    notify(`Signed in as ${demoAccounts[next].name} · ${demoAccounts[next].title}`)
+  }
+  const submitLoginForm = () => {
+    const match = (Object.keys(demoAccounts) as Role[]).find(
+      (key) => demoAccounts[key].email.toLowerCase() === loginEmail.trim().toLowerCase(),
+    )
+    if (match) {
+      signIn(match)
+    } else {
+      setLoginError("No demo account matches this email. Use one of the quick sign-in buttons below.")
+    }
+  }
+
+  if (!signedIn) {
+    return (
+      <Login
+        accounts={demoAccounts}
+        onSubmitEmail={submitLoginForm}
+        email={loginEmail}
+        setEmail={setLoginEmail}
+        error={loginError}
+        quickSignIn={signIn}
+      />
+    )
+  }
 
   return (
     <div className={`app-shell ${isOwner ? "admin-app" : "user-app"}`}>
@@ -2956,7 +3280,13 @@ export default function App() {
           <span>NS</span>
           <div>
             <b>Northstar Labs</b>
-            <small>{isOwner ? "Owner workspace" : "Team workspace"}</small>
+            <small>
+              {isOwner
+                ? "Owner workspace"
+                : isDeveloper
+                  ? "Developer workspace"
+                  : "Team workspace"}
+            </small>
           </div>
           <Icon name={isOwner ? "shield" : "lock"} size={14} />
         </div>
@@ -3025,6 +3355,48 @@ export default function App() {
                 Profile & Settings
               </button>
             </>
+          ) : isDeveloper ? (
+            <>
+              <p>Development</p>
+              <button
+                className={screen === "Builder" ? "active" : ""}
+                onClick={() => navigate("Builder")}
+              >
+                <Icon name="puzzle" />
+                Module Builder
+              </button>
+              <button
+                className={screen === "Catalog" ? "active" : ""}
+                onClick={() => navigate("Catalog")}
+              >
+                <Icon name="book" />
+                Local Catalog
+                <span className="nav-count">{catalog.length}</span>
+              </button>
+              <p>My space</p>
+              <button
+                className={screen === "DevWorkspace" ? "active" : ""}
+                onClick={() => navigate("DevWorkspace")}
+              >
+                <Icon name="apps" />
+                My Workspace
+              </button>
+              <button
+                className={screen === "Notifications" ? "active" : ""}
+                onClick={() => navigate("Notifications")}
+              >
+                <Icon name="bell" />
+                Notifications
+                <span className="nav-count blue-count">{unreadCount}</span>
+              </button>
+              <button
+                className={screen === "Profile" ? "active" : ""}
+                onClick={() => navigate("Profile")}
+              >
+                <Icon name="user" />
+                Profile & Settings
+              </button>
+            </>
           ) : (
             <>
               <p>My space</p>
@@ -3084,10 +3456,14 @@ export default function App() {
             </div>
           ) : (
             <div className="member-access">
-              <Icon name="lock" size={14} />
+              <Icon name={isDeveloper ? "puzzle" : "lock"} size={14} />
               <div>
-                <b>Team member access</b>
-                <small>{modules.length} modules assigned</small>
+                <b>{isDeveloper ? "Developer access" : "Team member access"}</b>
+                <small>
+                  {isDeveloper
+                    ? `${catalog.length} modules in catalog`
+                    : `${modules.length} modules assigned`}
+                </small>
               </div>
             </div>
           )}
@@ -3124,28 +3500,24 @@ export default function App() {
             <b>{breadcrumb}</b>
           </div>
           <div className="top-actions">
-            {/* Demo account switcher — simulates signing in as Owner vs Member */}
+            {/* Demo account switcher — simulates signing in as Owner / Developer / Member */}
             <div className="account-switch" role="group" aria-label="Demo account switcher">
-              <button
-                className={`account-option ${!isOwner ? "active" : ""}`}
-                onClick={() => switchRole("member")}
-              >
-                <span>AR</span>
-                <div>
-                  <b>Alex Rivera</b>
-                  <small>Team member</small>
-                </div>
-              </button>
-              <button
-                className={`account-option ${isOwner ? "active" : ""}`}
-                onClick={() => switchRole("owner")}
-              >
-                <span>EV</span>
-                <div>
-                  <b>Elena Vasquez</b>
-                  <small>Owner</small>
-                </div>
-              </button>
+              {(Object.keys(demoAccounts) as Role[]).map((key) => {
+                const account = demoAccounts[key]
+                return (
+                  <button
+                    key={key}
+                    className={`account-option ${role === key ? "active" : ""}`}
+                    onClick={() => switchRole(key)}
+                  >
+                    <span>{account.initials}</span>
+                    <div>
+                      <b>{account.name}</b>
+                      <small>{account.title}</small>
+                    </div>
+                  </button>
+                )
+              })}
             </div>
             <button
               className="top-search"
@@ -3217,12 +3589,12 @@ export default function App() {
                       Workspace settings
                     </button>
                   )}
-                  <button onClick={() => switchRole(isOwner ? "member" : "owner")}>
+                  <button onClick={() => switchRole(isOwner ? "developer" : "owner")}>
                     <Icon name="refresh" size={14} />
                     Switch account
                   </button>
-                  <button onClick={() => notify("Signed out of demo session")}>
-                    <Icon name="lock" size={14} />
+                  <button className="danger-item" onClick={signOut}>
+                    <Icon name="logout" size={14} />
                     Sign out
                   </button>
                 </div>
@@ -3232,7 +3604,7 @@ export default function App() {
         </header>
 
         <div className="page">
-          {!isOwner && screen === "Workspace" && (
+          {!isOwner && (screen === "Workspace" || screen === "DevWorkspace") && (
             <Workspace notify={notify} navigate={navigate} />
           )}
           {!isOwner && screen === "Modules" && (
@@ -3242,7 +3614,7 @@ export default function App() {
           {isOwner && screen === "Store" && (
             <ModuleStore notify={notify} catalog={catalog} />
           )}
-          {isOwner && screen === "Builder" && (
+          {(isOwner || isDeveloper) && screen === "Builder" && (
             <ModuleBuilder
               catalog={catalog}
               notify={notify}
@@ -3252,7 +3624,7 @@ export default function App() {
               setCreating={setCreatingModule}
             />
           )}
-          {isOwner && screen === "Catalog" && (
+          {(isOwner || isDeveloper) && screen === "Catalog" && (
             <>
               <PageHeading
                 eyebrow="Development"
