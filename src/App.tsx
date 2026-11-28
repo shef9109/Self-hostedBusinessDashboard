@@ -1,69 +1,136 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 
 type Role = "member" | "developer" | "owner"
+type ColorTheme = "light" | "dark"
+
 type MemberScreen = "Home" | "Workspace" | "Modules" | "Backups" | "Notifications" | "Profile"
-type DeveloperScreen =
-  | "DevWorkspace"
-  | "Builder"
-  | "Catalog"
-  | "Backups"
-  | "Notifications"
-  | "Profile"
-type OwnerScreen =
-  | "Overview"
-  | "Store"
-  | "Catalog"
-  | "Builder"
-  | "Backups"
-  | "Members"
-  | "Settings"
-  | "Notifications"
-  | "Profile"
+
+type DeveloperScreen = "DevWorkspace" | "Builder" | "Catalog" | "Backups" | "Notifications" | "Profile"
+
+type OwnerScreen = "Overview" | "Store" | "Catalog" | "Builder" | "Backups" | "Members" | "Settings" | "Notifications" | "Profile"
+
 type Screen = MemberScreen | DeveloperScreen | OwnerScreen
 
+type SearchResult = {
+  label: string
+
+  description: string
+
+  icon: IconName
+
+  screen: Screen
+}
+
+type BackupStatus = "ok" | "failed" | "running" | "restored"
+
+type BackupRecord = {
+  module: string
+
+  last: string
+
+  size: string
+
+  schedule: string
+
+  status: BackupStatus
+
+  ownerOnly: boolean
+}
+
+function readStored<T>(key: string, fallback: T): T {
+  try {
+    const raw = window.localStorage.getItem(key)
+
+    return raw ? JSON.parse(raw) as T : fallback
+  } catch {
+    return fallback
+  }
+}
+
+// A failed write (quota, private mode) must not blank the app mid-commit
+function writeStored(key: string, value: unknown) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    /* demo storage is best-effort */
+  }
+}
+
 // Demo accounts — the three roles you can sign in as from the login screen
+
 const demoAccounts: Record<Role, {
   name: string
+
   email: string
+
   initials: string
+
   title: string
+
   jobTitle: string
+
   homeScreen: Screen
+
   memberSince: string
+
   moduleCount: number
 }> = {
   owner: {
     name: "Elena Vasquez",
+
     email: "elena@northstar.dev",
+
     initials: "EV",
+
     title: "Owner",
+
     jobTitle: "Founder & Owner",
+
     homeScreen: "Home",
+
     memberSince: "Mar 2022",
+
     moduleCount: 7,
   },
+
   developer: {
     name: "Marcus Chen",
+
     email: "marcus@northstar.dev",
+
     initials: "MC",
+
     title: "Module developer",
+
     jobTitle: "Platform Engineer",
+
     homeScreen: "Home",
+
     memberSince: "Sep 2023",
+
     moduleCount: 5,
   },
+
   member: {
     name: "Alex Rivera",
+
     email: "alex@northstar.dev",
+
     initials: "AR",
+
     title: "Team member",
+
     jobTitle: "Product Designer",
+
     homeScreen: "Home",
+
     memberSince: "Jan 2024",
+
     moduleCount: 4,
   },
 }
-type IconName = "activity" | "apps" | "bell" | "blocks" | "book" | "calendar" | "chat" | "check" | "chevron" | "clock" | "cloud" | "code" | "download" | "eye" | "files" | "filter" | "gauge" | "globe" | "grid" | "help" | "key" | "lock" | "logout" | "mail" | "map" | "menu" | "monitor" | "more" | "phone" | "plus" | "puzzle" | "refresh" | "rocket" | "search" | "settings" | "shield" | "star" | "trash" | "upload" | "user" | "wand" | "x"
+
+type IconName = "activity" | "apps" | "bell" | "blocks" | "book" | "calendar" | "chat" | "check" | "chevron" | "clock" | "cloud" | "code" | "download" | "eye" | "files" | "filter" | "gauge" | "globe" | "grid" | "help" | "key" | "lock" | "logout" | "mail" | "map" | "menu" | "monitor" | "more" | "moon" | "phone" | "plus" | "puzzle" | "refresh" | "rocket" | "search" | "settings" | "shield" | "star" | "sun" | "trash" | "upload" | "user" | "wand" | "x"
 
 const paths: Record<IconName, ReactNode> = {
   apps: (
@@ -74,94 +141,118 @@ const paths: Record<IconName, ReactNode> = {
       <rect x="14" y="14" width="7" height="7" rx="2" />
     </>
   ),
+
   bell: <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" />,
+
   phone: (
     <>
       <rect x="6" y="2" width="12" height="20" rx="2.5" />
       <path d="M11 18h2" />
     </>
   ),
+
   globe: (
     <>
       <circle cx="12" cy="12" r="9" />
       <path d="M3 12h18M12 3c2.5 3 2.5 15 0 18-2.5-3-2.5-15 0-18" />
     </>
   ),
+
   activity: <path d="M22 12h-4l-3 9L9 3l-3 9H2" />,
+
   filter: <path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3Z" />,
+
   calendar: (
     <>
       <rect x="3" y="5" width="18" height="16" rx="2" />
       <path d="M16 3v4M8 3v4M3 10h18" />
     </>
   ),
+
   chat: (
     <>
       <path d="M21 15a4 4 0 0 1-4 4H8l-5 3 1.7-5A7 7 0 0 1 3 12V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z" />
       <path d="M8 11h.01M12 11h.01M16 11h.01" />
     </>
   ),
+
   check: <path d="m5 12 4 4L19 6" />,
+
   chevron: <path d="m9 18 6-6-6-6" />,
+
   clock: (
     <>
       <circle cx="12" cy="12" r="9" />
       <path d="M12 7v5l3 2" />
     </>
   ),
+
   cloud: (
     <path d="M17.5 19H6a4 4 0 0 1-.5-7.97A7 7 0 0 1 19 9a5 5 0 0 1-1.5 10Z" />
   ),
+
   download: <path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14" />,
+
   eye: (
     <>
       <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" />
       <circle cx="12" cy="12" r="2.5" />
     </>
   ),
+
   files: (
     <>
       <path d="M4 4h6l2 3h8v13H4z" />
       <path d="M4 10h16" />
     </>
   ),
+
   help: (
     <>
       <circle cx="12" cy="12" r="9" />
       <path d="M9.6 9a2.7 2.7 0 1 1 3.7 2.5c-1 .4-1.3 1-1.3 2M12 17h.01" />
     </>
   ),
+
   key: (
     <>
       <circle cx="8" cy="15" r="4" />
       <path d="m11 12 9-9M17 6l2 2M14 9l2 2" />
     </>
   ),
+
   lock: (
     <>
       <rect x="4" y="10" width="16" height="11" rx="2" />
       <path d="M8 10V7a4 4 0 0 1 8 0v3" />
     </>
   ),
+
   logout: (
     <>
       <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
       <path d="m16 17 5-5-5-5M21 12H9" />
     </>
   ),
+
   mail: (
     <>
       <rect x="3" y="5" width="18" height="14" rx="2" />
       <path d="m3 7 9 6 9-6" />
     </>
   ),
+
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+
+  moon: <path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5 8.5 8.5 0 1 0 20.5 15.5Z" />,
+
   monitor: (
     <>
       <rect x="3" y="4" width="18" height="14" rx="2" />
       <path d="M8 22h8M12 18v4" />
     </>
   ),
+
   more: (
     <>
       <circle cx="5" cy="12" r="1" fill="currentColor" stroke="none" />
@@ -169,6 +260,7 @@ const paths: Record<IconName, ReactNode> = {
       <circle cx="19" cy="12" r="1" fill="currentColor" stroke="none" />
     </>
   ),
+
   blocks: (
     <>
       <rect x="3" y="3" width="8" height="8" rx="2" />
@@ -177,12 +269,14 @@ const paths: Record<IconName, ReactNode> = {
       <rect x="3" y="13" width="8" height="8" rx="2" />
     </>
   ),
+
   book: (
     <>
       <path d="M4 5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 0-2 2Z" />
       <path d="M8 7h8M8 11h6" />
     </>
   ),
+
   gauge: (
     <>
       <path d="M4 18a8 8 0 1 1 16 0" />
@@ -190,6 +284,7 @@ const paths: Record<IconName, ReactNode> = {
       <circle cx="12" cy="14" r="1" />
     </>
   ),
+
   grid: (
     <>
       <rect x="3" y="3" width="7" height="7" rx="1" />
@@ -198,57 +293,79 @@ const paths: Record<IconName, ReactNode> = {
       <rect x="14" y="14" width="7" height="7" rx="1" />
     </>
   ),
+
   map: (
     <>
       <path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2Z" />
       <path d="M9 4v14M15 6v14" />
     </>
   ),
+
   plus: <path d="M12 5v14M5 12h14" />,
+
   puzzle: (
     <path d="M10 4a2 2 0 1 1 4 0h3a1 1 0 0 1 1 1v3a2 2 0 1 1 0 4v4a1 1 0 0 1-1 1h-4a2 2 0 1 0-4 0H5a1 1 0 0 1-1-1v-4a2 2 0 1 0 0-4V5a1 1 0 0 1 1-1Z" />
   ),
+
   rocket: (
     <>
       <path d="M12 15c5-2 7-6 7-11-5 0-9 2-11 7l-3.5.5L8 14l-2 4 4-2 2.5 3.5Z" />
       <circle cx="14" cy="8" r="1.5" />
     </>
   ),
+
   code: <path d="m8 8-5 4 5 4M16 8l5 4-5 4M13 5l-2 14" />,
+
   trash: (
     <>
       <path d="M4 7h16M9 7V5h6v2M6 7l1 14h10l1-14" />
       <path d="M10 11v6M14 11v6" />
     </>
   ),
+
   upload: <path d="M12 21V9m0 0 5 5m-5-5-5 5M5 3h14" />,
+
   wand: (
     <>
       <path d="m5 19 9-9M15 5l1 2 2 1-2 1-1 2-1-2-2-1 2-1ZM19 12l.7 1.4 1.3.6-1.3.7-.7 1.3-.7-1.3-1.3-.7 1.3-.6Z" />
     </>
   ),
+
   refresh: (
     <path d="M20 7v5h-5M4 17v-5h5M18.5 9A7 7 0 0 0 6 6.5L4 9M5.5 15A7 7 0 0 0 18 17.5l2-2.5" />
   ),
+
   search: <path d="m21 21-4.35-4.35M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0" />,
+
   settings: (
     <>
       <circle cx="12" cy="12" r="3" />
       <path d="M19 12a7 7 0 0 0-.1-1l2-1.5-2-3.4-2.4 1A7 7 0 0 0 15 6.2L14.7 3h-4L10 6.2a7 7 0 0 0-1.5.9l-2.4-1-2 3.4 2 1.5a7 7 0 0 0 0 2l-2 1.5 2 3.4 2.4-1a7 7 0 0 0 1.5.9l.7 3.2h4l.3-3.2a7 7 0 0 0 1.5-.9l2.4 1 2-3.4-2-1.5a7 7 0 0 0 .1-1Z" />
     </>
   ),
+
   shield: (
     <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Zm-3-10 2 2 4-5" />
   ),
+
   star: (
     <path d="m12 3 2.7 5.5 6 .9-4.35 4.2 1 6-5.35-2.8-5.35 2.8 1-6L3.3 9.4l6-.9Z" />
   ),
+
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+    </>
+  ),
+
   user: (
     <>
       <circle cx="12" cy="8" r="4" />
       <path d="M4 21a8 8 0 0 1 16 0" />
     </>
   ),
+
   x: <path d="m6 6 12 12M18 6 6 18" />,
 }
 
@@ -273,147 +390,254 @@ function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
 const modules = [
   {
     name: "Mail",
+
     icon: "mail" as IconName,
+
     color: "blue",
+
     description: "Team email and contacts",
+
     status: "Online",
+
     meta: "3 unread",
+
     action: "Open inbox",
   },
+
   {
     name: "Files",
+
     icon: "files" as IconName,
+
     color: "violet",
+
     description: "Your files and shared folders",
+
     status: "Online",
+
     meta: "24 recent",
+
     action: "Browse files",
   },
+
   {
     name: "Chat",
+
     icon: "chat" as IconName,
+
     color: "pink",
+
     description: "Messages and team channels",
+
     status: "Online",
+
     meta: "6 unread",
+
     action: "Open chat",
   },
+
   {
     name: "Calendar",
+
     icon: "calendar" as IconName,
+
     color: "cyan",
+
     description: "Meetings and shared events",
+
     status: "Syncing",
+
     meta: "2 today",
+
     action: "View calendar",
   },
 ]
 
 // Owner-only modules (not assigned to members) — kept in the CSS from the original admin design
+
 const ownerModules = [
   {
     name: "Analytics",
+
     icon: "eye" as IconName,
+
     color: "green",
+
     description: "Workspace usage metrics and reports",
+
     status: "Healthy",
+
     version: "v1.9.2",
+
     usage: "1.4 GB",
+
     load: 38,
   },
+
   {
     name: "Backup",
+
     icon: "download" as IconName,
+
     color: "orange",
+
     description: "Scheduled snapshots and disaster recovery",
+
     status: "Warning",
+
     version: "v4.2.0",
+
     usage: "61.8 GB",
+
     load: 76,
   },
 ]
 
 type ModuleColor = "blue" | "violet" | "cyan" | "pink" | "green" | "orange"
+
 type CatalogStatus = "Draft" | "Validated" | "Published" | "Deployed"
+
 type CatalogEntry = {
   id: string
+
   name: string
+
   slug: string
+
   version: string
+
   kind: "Module" | "Sub-module"
+
   parent?: string
+
   color: ModuleColor
+
   icon: IconName
+
   author: string
+
   description: string
+
   widgets: string[]
+
   permissions: string[]
+
   size: string
+
   status: CatalogStatus
+
   downloads: number
+
   updatedAt: string
 }
 
 // Local module catalog — where built modules land before deployment (demo data)
+
 const seedCatalog: CatalogEntry[] = [
   {
     id: "mod-weather",
+
     name: "Weather Desk",
+
     slug: "com.northstar.weather-desk",
+
     version: "1.2.0",
+
     kind: "Module",
+
     color: "cyan",
+
     icon: "gauge",
+
     author: "Elena Vasquez",
+
     description:
       "Team-facing weather widget with offline cache and per-location alerts.",
+
     widgets: ["Workspace tile", "Sidebar mini-card"],
+
     permissions: ["files.read", "widgets.render"],
+
     size: "340 KB",
+
     status: "Deployed",
+
     downloads: 6,
+
     updatedAt: "Today · 09:12",
   },
+
   {
     id: "sub-alerts",
+
     name: "Storm Alerts",
+
     slug: "com.northstar.weather-desk.storm-alerts",
+
     version: "0.9.1",
+
     kind: "Sub-module",
+
     parent: "Weather Desk",
+
     color: "orange",
+
     icon: "bell",
+
     author: "Priya Nair",
+
     description:
       "Adds severe-weather notifications on top of Weather Desk data.",
+
     widgets: ["Notification source"],
+
     permissions: ["notifications.write"],
+
     size: "96 KB",
+
     status: "Published",
+
     downloads: 3,
+
     updatedAt: "Yesterday · 18:40",
   },
+
   {
     id: "mod-kiosk",
+
     name: "Office Kiosk",
+
     slug: "com.northstar.office-kiosk",
+
     version: "0.3.0",
+
     kind: "Module",
+
     color: "violet",
+
     icon: "monitor",
+
     author: "Elena Vasquez",
+
     description:
       "Lobby screen showing meetings today and workspace announcements.",
+
     widgets: ["Admin dashboard widget"],
+
     permissions: ["calendar.read", "widgets.render"],
+
     size: "512 KB",
+
     status: "Draft",
+
     downloads: 0,
+
     updatedAt: "Mon · 11:02",
   },
 ]
 
 // SDK/API snippets shown in the advanced builder tab
+
 const manifestSnippet = `# nexus.module.yaml
 apiVersion: nexus.module/v2
 kind: Module
@@ -445,213 +669,386 @@ export default defineModule({
 
 const cliCommands = [
   "npx @nexus/cli init my-custom-module",
+
   "nexus dev --watch          # hot-reload against nexus-01",
+
   "nexus build && nexus pack  # -> my-custom-module.nxpkg",
+
   "nexus publish --catalog local",
 ]
 
 type StoreApp = {
   name: string
+
   icon: IconName
+
   color: ModuleColor
+
   category: string
+
   description: string
+
   installed: boolean
+
   custom?: boolean
+
+  popularity?: number
 }
+
+type StoreSort = "popularity" | "name" | "installed"
 
 const storeApps: StoreApp[] = [
   {
     name: "Video",
+
     icon: "monitor" as IconName,
+
     color: "pink",
+
     category: "Communication",
-    description: "Meetings, screen sharing and call recordings for the whole team.",
+
+    description:
+      "Meetings, screen sharing and call recordings for the whole team.",
+
     installed: false,
+
+    popularity: 92,
   },
+
   {
     name: "Notes",
+
     icon: "files" as IconName,
+
     color: "violet",
+
     category: "Productivity",
+
     description: "Collaborative notes, wikis and shared knowledge base.",
+
     installed: true,
+
+    popularity: 74,
   },
+
   {
     name: "Tasks",
+
     icon: "check" as IconName,
+
     color: "cyan",
+
     category: "Productivity",
+
     description: "Boards, sprints and assignments across projects.",
+
     installed: false,
+
+    popularity: 88,
   },
+
   {
     name: "Drive Vault",
+
     icon: "lock" as IconName,
+
     color: "green",
+
     category: "Security",
+
     description: "End-to-end encrypted vault for sensitive files and secrets.",
+
     installed: false,
+
+    popularity: 61,
   },
+
   {
     name: "Voice",
+
     icon: "chat" as IconName,
+
     color: "orange",
+
     category: "Communication",
+
     description: "Push-to-talk channels and voice rooms for fast standups.",
+
     installed: true,
+
+    popularity: 80,
   },
+
   {
     name: "Reports",
+
     icon: "star" as IconName,
+
     color: "blue",
+
     category: "Insights",
+
     description: "Automated weekly digests of workspace activity and storage.",
+
     installed: false,
+
+    popularity: 55,
   },
 ]
 
 const teamMembers = [
   {
     name: "Elena Vasquez",
+
     email: "elena@northstar.dev",
+
     initials: "EV",
+
     avatar: "violet",
+
     role: "Owner",
+
     status: "active",
+
     lastActive: "Now",
   },
+
   {
     name: "Alex Rivera",
+
     email: "alex@northstar.dev",
+
     initials: "AR",
+
     avatar: "blue",
+
     role: "Member",
+
     status: "active",
+
     lastActive: "Now",
   },
+
   {
     name: "Maya Chen",
+
     email: "maya@northstar.dev",
+
     initials: "MC",
+
     avatar: "orange",
+
     role: "Admin",
+
     status: "active",
+
     lastActive: "12 min ago",
   },
+
   {
     name: "Jonas Weber",
+
     email: "jonas@northstar.dev",
+
     initials: "JW",
+
     avatar: "green",
+
     role: "Member",
+
     status: "active",
+
     lastActive: "1 hr ago",
   },
+
   {
     name: "Priya Nair",
+
     email: "priya@northstar.dev",
+
     initials: "PN",
+
     avatar: "pink",
+
     role: "Member",
+
     status: "invited",
+
     lastActive: "Invite pending",
   },
+
   {
     name: "Tom Fischer",
+
     email: "tom@northstar.dev",
+
     initials: "TF",
+
     avatar: "blue",
+
     role: "Member",
+
     status: "suspended",
+
     lastActive: "6 days ago",
   },
 ]
 
+type Member = (typeof teamMembers)[number]
+
+type MemberRole = "Owner" | "Admin" | "Member"
+
+type MemberStatus = "active" | "invited" | "suspended"
+
+// Модули, к которым у участника есть доступ (демо-назначение)
+const memberAccess = ["Почта", "Облака", "Чаты"]
+
 const ownerNotifications = [
   {
     id: 101,
+
     title: "Backup module degraded",
+
     text: "Nightly snapshot for Files took 42 min longer than expected.",
+
     time: "5 min ago",
+
     icon: "download" as IconName,
+
     kind: "update",
+
     unread: true,
   },
+
   {
     id: 102,
+
     title: "Priya Nair invited",
+
     text: "Your invitation to Northstar Labs was sent and is awaiting acceptance.",
+
     time: "35 min ago",
+
     icon: "user" as IconName,
+
     kind: "files",
+
     unread: true,
   },
+
   {
     id: 103,
+
     title: "Storage quota at 82%",
+
     text: "The workspace used 41.2 GB of its 50 GB plan this month.",
+
     time: "2 hours ago",
+
     icon: "cloud" as IconName,
+
     kind: "update",
+
     unread: true,
   },
+
   {
     id: 104,
+
     title: "Module update available",
+
     text: "Chat 28.1.0 is ready to install for all members.",
+
     time: "Yesterday",
+
     icon: "refresh" as IconName,
+
     kind: "security",
+
     unread: false,
   },
+
   {
     id: 105,
+
     title: "New sign-in to your workspace",
+
     text: "Tom Fischer signed in from a new IP range (Amsterdam, NL).",
+
     time: "May 19",
+
     icon: "shield" as IconName,
+
     kind: "security",
+
     unread: false,
   },
 ]
 
 // Developer feed — build pipelines and catalog reviews
+
 const developerNotifications = [
   {
     id: 201,
+
     title: "Build failed for chatterbox",
+
     text: "npm run build exited with code 1 — missing peer dependency nexus-sdk@2.4.",
+
     time: "12 min ago",
+
     icon: "code" as IconName,
+
     kind: "update",
+
     unread: true,
   },
+
   {
     id: 202,
+
     title: "Sub-module review requested",
+
     text: "Elena asked you to review the kanban-lite sub-module before deploying it to members.",
+
     time: "1 hour ago",
+
     icon: "puzzle" as IconName,
+
     kind: "files",
+
     unread: true,
   },
+
   {
     id: 203,
+
     title: "SDK update available",
+
     text: "nexus-sdk 2.5.0 adds widget lifecycle hooks and a faster dev server.",
+
     time: "Yesterday",
+
     icon: "refresh" as IconName,
+
     kind: "update",
+
     unread: true,
   },
+
   {
     id: 204,
+
     title: "docflow deployed to staging",
+
     text: "Version 1.9.0-rc.2 is live on nexus-staging for testing.",
+
     time: "May 19",
+
     icon: "rocket" as IconName,
+
     kind: "security",
+
     unread: false,
   },
 ]
@@ -659,60 +1056,100 @@ const developerNotifications = [
 const notifications = [
   {
     id: 1,
+
     title: "New device signed in",
+
     text: "Chrome on macOS signed in from Berlin, DE.",
+
     time: "8 min ago",
+
     icon: "shield" as IconName,
+
     kind: "security",
+
     unread: true,
   },
+
   {
     id: 2,
+
     title: "Maya mentioned you in Chat",
+
     text: "“The updated launch notes are ready for review.”",
+
     time: "24 min ago",
+
     icon: "chat" as IconName,
+
     kind: "message",
+
     unread: true,
   },
+
   {
     id: 3,
+
     title: "Files was updated",
+
     text: "Module updated to version 28.0.4 successfully.",
+
     time: "2 hours ago",
+
     icon: "refresh" as IconName,
+
     kind: "update",
+
     unread: true,
   },
+
   {
     id: 4,
+
     title: "Shared folder invitation",
+
     text: "Eli invited you to the Brand Assets folder.",
+
     time: "Yesterday",
+
     icon: "files" as IconName,
+
     kind: "files",
+
     unread: false,
   },
+
   {
     id: 5,
+
     title: "Storage usage summary",
+
     text: "You used 4.2 GB of storage this week.",
+
     time: "May 18",
+
     icon: "cloud" as IconName,
+
     kind: "update",
+
     unread: false,
   },
 ]
 
 function PageHeading({
   eyebrow,
+
   title,
+
   description,
+
   action,
 }: {
   eyebrow: string
+
   title: string
+
   description: string
+
   action?: ReactNode
 }) {
   return (
@@ -731,113 +1168,212 @@ type BuilderMode = "Quick" | "SDK"
 
 const WIDGET_SLOTS = [
   "Admin dashboard",
+
   "Member workspace",
+
   "Sidebar mini-card",
+
   "Notification source",
 ]
+
 const BUILDER_PERMISSIONS = [
   "files.read",
+
   "files.write",
+
   "calendar.read",
+
   "contacts.read",
+
   "notifications.write",
+
   "widgets.render",
 ]
-const BUILDER_COLORS: ModuleColor[] = ["blue", "violet", "cyan", "pink", "green", "orange"]
-const BUILDER_ICONS: IconName[] = ["puzzle", "star", "gauge", "monitor", "grid", "map", "book", "bell", "rocket", "wand"]
+
+const BUILDER_COLORS: ModuleColor[] = [
+  "blue",
+  "violet",
+  "cyan",
+  "pink",
+  "green",
+  "orange",
+]
+
+const BUILDER_ICONS: IconName[] = [
+  "puzzle",
+  "star",
+  "gauge",
+  "monitor",
+  "grid",
+  "map",
+  "book",
+  "bell",
+  "rocket",
+  "wand",
+]
 
 const slugify = (value: string) =>
-  value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "untitled"
+  value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "untitled"
 
 const statusClass = (status: CatalogStatus) =>
   status === "Deployed" ? "healthy" : status === "Draft" ? "offline" : "warning"
 
 // Live manifest preview generated from the quick-build form
+
 function buildManifest(draft: {
   name: string
+
   description: string
+
   kind: "Module" | "Sub-module"
+
   parent?: string
+
   widgets: string[]
+
   permissions: string[]
 }) {
   const slug = `com.northstar.${slugify(draft.name)}`
+
   return [
     "# nexus.module.yaml — generated by NEXUS Builder",
+
     "apiVersion: nexus.module/v2",
+
     `kind: ${draft.kind}`,
+
     "metadata:",
+
     `  name: ${slugify(draft.name)}`,
+
     `  slug: ${slug}`,
+
     "  version: 0.1.0",
+
     draft.parent ? `  extends: com.northstar.${slugify(draft.parent)}` : null,
+
     "spec:",
+
     `  description: ${draft.description || "<add a short description>"}`,
+
     "  entrypoint: dist/index.js",
+
     "  widgets:",
+
     ...(draft.widgets.length
-      ? draft.widgets.map((slot) => `    - slot: ${slot.toLowerCase().replace(/ /g, ".")}`)
+      ? draft.widgets.map(
+          (slot) => `    - slot: ${slot.toLowerCase().replace(/ /g, ".")}`,
+        )
       : ["    []  # no widget slots selected"]),
+
     "  permissions:",
+
     ...(draft.permissions.length
       ? draft.permissions.map((p) => `    - ${p}`)
       : ["    []  # read-only sandbox"]),
   ]
+
     .filter(Boolean)
+
     .join("\n")
 }
 
 function CreateModuleModal({
   onClose,
+
   publish,
 }: {
   onClose: () => void
+
   publish: (entry: CatalogEntry) => void
 }) {
   const [mode, setMode] = useState<BuilderMode>("Quick")
+
   const [name, setName] = useState("")
+
   const [description, setDescription] = useState("")
+
   const [kind, setKind] = useState<"Module" | "Sub-module">("Module")
+
   const [parent, setParent] = useState("")
+
   const [color, setColor] = useState<ModuleColor>("blue")
+
   const [icon, setIcon] = useState<IconName>("puzzle")
+
   const [widgets, setWidgets] = useState<string[]>(["Admin dashboard"])
-  const [permissions, setPermissions] = useState<string[]>(["files.read", "widgets.render"])
+
+  const [permissions, setPermissions] = useState<string[]>([
+    "files.read",
+    "widgets.render",
+  ])
+
   const [sdkCode, setSdkCode] = useState(sdkSnippet)
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose()
+
     window.addEventListener("keydown", onKey)
+
     return () => window.removeEventListener("keydown", onKey)
   }, [onClose])
 
-  const toggleList = (list: string[], item: string, apply: (next: string[]) => void) =>
-    apply(list.includes(item) ? list.filter((x) => x !== item) : [...list, item])
+  const toggleList = (
+    list: string[],
+    item: string,
+    apply: (next: string[]) => void,
+  ) =>
+    apply(
+      list.includes(item) ? list.filter((x) => x !== item) : [...list, item],
+    )
 
   const moduleOptions = [...seedCatalog]
-  const canPublish = name.trim().length > 2 && (kind === "Module" || parent !== "")
+
+  const canPublish =
+    name.trim().length > 2 && (kind === "Module" || parent !== "")
 
   const doPublish = () => {
     if (!canPublish) return
+
     const entry: CatalogEntry = {
       id: `mod-${Date.now()}`,
+
       name: name.trim(),
+
       slug: `com.northstar.${slugify(name)}`,
+
       version: "0.1.0",
+
       kind,
+
       parent: kind === "Sub-module" ? parent : undefined,
+
       color,
+
       icon,
+
       author: "Elena Vasquez",
+
       description:
         description.trim() || "Custom module created with the NEXUS builder.",
+
       widgets,
+
       permissions,
+
       size: mode === "SDK" ? "1.2 MB" : "480 KB",
+
       status: "Validated",
+
       downloads: 0,
+
       updatedAt: "Just now",
     }
+
     publish(entry)
   }
 
@@ -898,15 +1434,25 @@ function CreateModuleModal({
                 </label>
                 <label>
                   <span>Type</span>
-                  <select value={kind} onChange={(event) => setKind(event.target.value as typeof kind)}>
+                  <select
+                    value={kind}
+                    onChange={(event) =>
+                      setKind(event.target.value as typeof kind)
+                    }
+                  >
                     <option value="Module">Standalone module</option>
-                    <option value="Sub-module">Sub-module (extends a module)</option>
+                    <option value="Sub-module">
+                      Sub-module (extends a module)
+                    </option>
                   </select>
                 </label>
                 {kind === "Sub-module" && (
                   <label className="full">
                     <span>Parent module *</span>
-                    <select value={parent} onChange={(event) => setParent(event.target.value)}>
+                    <select
+                      value={parent}
+                      onChange={(event) => setParent(event.target.value)}
+                    >
                       <option value="">Select a module to extend…</option>
                       {moduleOptions.map((item) => (
                         <option value={item.name} key={item.id}>
@@ -936,10 +1482,15 @@ function CreateModuleModal({
                       <button
                         key={slot}
                         type="button"
-                        className={`pick-chip ${widgets.includes(slot) ? "on" : ""}`}
+                        className={`pick-chip ${
+                          widgets.includes(slot) ? "on" : ""
+                        }`}
                         onClick={() => toggleList(widgets, slot, setWidgets)}
                       >
-                        <Icon name={widgets.includes(slot) ? "check" : "plus"} size={11} />
+                        <Icon
+                          name={widgets.includes(slot) ? "check" : "plus"}
+                          size={11}
+                        />
                         {slot}
                       </button>
                     ))}
@@ -952,8 +1503,12 @@ function CreateModuleModal({
                       <button
                         key={permission}
                         type="button"
-                        className={`pick-chip mono ${permissions.includes(permission) ? "on" : ""}`}
-                        onClick={() => toggleList(permissions, permission, setPermissions)}
+                        className={`pick-chip mono ${
+                          permissions.includes(permission) ? "on" : ""
+                        }`}
+                        onClick={() =>
+                          toggleList(permissions, permission, setPermissions)
+                        }
                       >
                         {permission}
                       </button>
@@ -968,7 +1523,9 @@ function CreateModuleModal({
                         key={item}
                         type="button"
                         aria-label={`Color ${item}`}
-                        className={`color-dot ${item} ${color === item ? "on" : ""}`}
+                        className={`color-dot ${item} ${
+                          color === item ? "on" : ""
+                        }`}
                         onClick={() => setColor(item)}
                       />
                     ))}
@@ -989,7 +1546,16 @@ function CreateModuleModal({
               </div>
               <aside className="manifest-preview">
                 <b>nexus.module.yaml</b>
-                <pre>{buildManifest({ name, description, kind, parent, widgets, permissions })}</pre>
+                <pre>
+                  {buildManifest({
+                    name,
+                    description,
+                    kind,
+                    parent,
+                    widgets,
+                    permissions,
+                  })}
+                </pre>
                 <small>
                   Manifest is validated live. Publishing adds the package to the
                   local module catalog.
@@ -1015,10 +1581,11 @@ function CreateModuleModal({
                   <h3>3 · Register widgets via the SDK</h3>
                   <p>
                     Custom modules can mount widgets on admin dashboards and
-                    member workspaces through <code>ctx.widgets.register()</code>,
-                    and call platform APIs (<code>files</code>,{" "}
-                    <code>calendar</code>, <code>notifications</code>) scoped by
-                    the permissions you request.
+                    member workspaces through{" "}
+                    <code>ctx.widgets.register()</code>, and call platform APIs
+                    (<code>files</code>, <code>calendar</code>,{" "}
+                    <code>notifications</code>) scoped by the permissions you
+                    request.
                   </p>
                   <p>
                     Sub-modules use <code>defineSubModule(parentSlug, …)</code>{" "}
@@ -1087,19 +1654,27 @@ function CreateModuleModal({
 
 function LocalCatalog({
   entries,
+
   notify,
+
   onAddToStore,
+
   onDeploy,
 }: {
   entries: CatalogEntry[]
+
   notify: (message: string) => void
+
   onAddToStore: (id: string) => void
+
   onDeploy: (id: string) => void
 }) {
   const [filter, setFilter] = useState<"All" | "Module" | "Sub-module">("All")
+
   const visible = entries.filter(
     (entry) => filter === "All" || entry.kind === filter,
   )
+
   return (
     <section className="catalog-list">
       {visible.map((entry) => (
@@ -1111,9 +1686,7 @@ function LocalCatalog({
             <b>
               {entry.name}
               <small>v{entry.version}</small>
-              {entry.kind === "Sub-module" && (
-                <em>↳ extends {entry.parent}</em>
-              )}
+              {entry.kind === "Sub-module" && <em>↳ extends {entry.parent}</em>}
             </b>
             <p>{entry.description}</p>
             <div className="catalog-tags">
@@ -1139,7 +1712,9 @@ function LocalCatalog({
             <small>
               {entry.size} · {entry.downloads} installs
             </small>
-            <small>by {entry.author} · {entry.updatedAt}</small>
+            <small>
+              by {entry.author} · {entry.updatedAt}
+            </small>
           </div>
           <div className="catalog-actions">
             <button
@@ -1193,49 +1768,77 @@ function LocalCatalog({
 
 function ModuleBuilder({
   catalog,
+
   notify,
+
   onPublish,
+
   navigate,
+
   creating,
+
   setCreating,
 }: {
   catalog: CatalogEntry[]
+
   notify: (message: string) => void
+
   onPublish: (entry: CatalogEntry) => void
+
   navigate: (screen: Screen) => void
+
   creating: boolean
+
   setCreating: (value: boolean) => void
 }) {
   const templates = [
     {
       name: "Empty module",
+
       icon: "puzzle" as IconName,
+
       color: "blue" as ModuleColor,
+
       text: "Minimal manifest + SDK entrypoint. Start from scratch.",
     },
+
     {
       name: "Dashboard widget",
+
       icon: "grid" as IconName,
+
       color: "violet" as ModuleColor,
+
       text: "Pre-wired admin.dashboard slot with data-fetch example.",
     },
+
     {
       name: "Data connector",
+
       icon: "cloud" as IconName,
+
       color: "cyan" as ModuleColor,
+
       text: "Reads external feeds and exposes them through the Nexus API.",
     },
+
     {
       name: "Sub-module add-on",
+
       icon: "blocks" as IconName,
+
       color: "orange" as ModuleColor,
+
       text: "Extends an installed module with extra widgets and actions.",
     },
   ]
-  const openTemplate = (template: (typeof templates)[number]) => {
+
+  const openTemplate = (template: typeof templates[number]) => {
     setCreating(true)
+
     notify(`Prefilled builder from “${template.name}”`)
   }
+
   return (
     <>
       <PageHeading
@@ -1268,8 +1871,8 @@ function ModuleBuilder({
         <div>
           <h2>Local module catalog</h2>
           <p>
-            {catalog.length} package{catalog.length === 1 ? "" : "s"} · download,
-            deploy or expose to the workspace store
+            {catalog.length} package{catalog.length === 1 ? "" : "s"} ·
+            download, deploy or expose to the workspace store
           </p>
         </div>
         <button className="text-button" onClick={() => navigate("Store")}>
@@ -1279,7 +1882,9 @@ function ModuleBuilder({
       <LocalCatalog
         entries={catalog}
         notify={notify}
-        onAddToStore={() => notify("Already in the store — manage it under Local Catalog")}
+        onAddToStore={() =>
+          notify("Already in the store — manage it under Local Catalog")
+        }
         onDeploy={() => undefined}
       />
       {creating && (
@@ -1287,6 +1892,7 @@ function ModuleBuilder({
           onClose={() => setCreating(false)}
           publish={(entry) => {
             setCreating(false)
+
             onPublish(entry)
           }}
         />
@@ -1297,9 +1903,11 @@ function ModuleBuilder({
 
 function Workspace({
   notify,
+
   navigate,
 }: {
   notify: (message: string) => void
+
   navigate: (screen: Screen) => void
 }) {
   return (
@@ -1468,12 +2076,15 @@ function Workspace({
 
 function MyModules({
   notify,
+
   catalog,
 }: {
   notify: (message: string) => void
+
   catalog: CatalogEntry[]
 }) {
   const deployed = catalog.filter((entry) => entry.status === "Deployed")
+
   return (
     <>
       <PageHeading
@@ -1541,12 +2152,14 @@ function MyModules({
               {entry.widgets.includes("Member workspace") && (
                 <div className="submodule-chips">
                   {catalog
+
                     .filter(
                       (child) =>
                         child.kind === "Sub-module" &&
                         child.parent === entry.name &&
                         child.status === "Deployed",
                     )
+
                     .map((child) => (
                       <button
                         key={child.id}
@@ -1619,34 +2232,154 @@ function MyModules({
   )
 }
 
-type NotificationItem = (typeof ownerNotifications)[number]
+type NotificationItem = typeof ownerNotifications[number]
+
+const notificationPrefDefaults: Record<string, boolean> = {
+  modules: true,
+
+  members: true,
+
+  billing: true,
+
+  security: true,
+
+  product: false,
+
+  emailDigest: true,
+}
+
+function NotificationSettingsModal({
+  onClose,
+
+  notify,
+}: {
+  onClose: () => void
+
+  notify: (message: string) => void
+}) {
+  const [prefs, setPrefs] = useState<Record<string, boolean>>(() =>
+    readStored("nexus-notification-prefs", notificationPrefDefaults),
+  )
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose()
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [onClose])
+
+  useEffect(() => {
+    writeStored("nexus-notification-prefs", prefs)
+  }, [prefs])
+
+  const rows: { key: string; title: string; text: string }[] = [
+    { key: "modules", title: "Module activity", text: "Installs, updates and failures." },
+    { key: "members", title: "Member changes", text: "Invites, role changes and removals." },
+    { key: "billing", title: "Billing", text: "Invoices, plan changes and limits." },
+    { key: "security", title: "Security alerts", text: "Suspicious logins and 2FA events." },
+    { key: "product", title: "Product updates", text: "New features and release notes." },
+    { key: "emailDigest", title: "Weekly email digest", text: "A summary every Monday morning." },
+  ]
+
+  const toggle = (key: string, title: string) => {
+    const next = !prefs[key]
+    setPrefs((current) => ({ ...current, [key]: next }))
+    notify(`${title} ${next ? "enabled" : "disabled"}`)
+  }
+
+  return (
+    <div className="modal-scrim" onClick={onClose}>
+      <div
+        className="modal narrow"
+        role="dialog"
+        aria-label="Notification settings"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="modal-head">
+          <span className="stat-icon">
+            <Icon name="bell" size={16} />
+          </span>
+          <div>
+            <h2>Notification settings</h2>
+            <p>Choose what lands in your inbox.</p>
+          </div>
+          <button className="icon-button" aria-label="Close" onClick={onClose}>
+            <Icon name="x" size={15} />
+          </button>
+        </div>
+        <div className="modal-body">
+          {rows.map((row) => (
+            <div className="toggle-row compact" key={row.key}>
+              <div>
+                <b>{row.title}</b>
+                <p>{row.text}</p>
+              </div>
+              <button
+                className={`toggle ${prefs[row.key] ? "on" : ""}`}
+                aria-pressed={prefs[row.key]}
+                onClick={() => toggle(row.key, row.title)}
+              >
+                <span />
+              </button>
+            </div>
+          ))}
+        </div>
+        <div className="modal-foot">
+          <button
+            className="secondary-button"
+            onClick={() => {
+              setPrefs(notificationPrefDefaults)
+              notify("Notification settings reset")
+            }}
+          >
+            Reset
+          </button>
+          <button className="primary-button" onClick={onClose}>
+            Done
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 function Notifications({
   notify,
+
   role,
+
   readIds,
+
   markRead,
 }: {
   notify: (message: string) => void
+
   role: Role
+
   readIds: number[]
+
   markRead: (ids: number[]) => void
 }) {
   const [filter, setFilter] = useState("All")
+
+  const [notifSettings, setNotifSettings] = useState(false)
+
   const items =
     role === "owner"
       ? ownerNotifications
       : role === "developer"
         ? developerNotifications
         : notifications
+
   const visible = items.filter(
     (item) =>
       filter === "All" ||
       (filter === "Unread" && item.unread && !readIds.includes(item.id)),
   )
+
   const unreadCount = items.filter(
     (item) => item.unread && !readIds.includes(item.id),
   ).length
+
   return (
     <>
       <PageHeading
@@ -1664,6 +2397,7 @@ function Notifications({
             className="secondary-button"
             onClick={() => {
               markRead(items.map((item) => item.id))
+
               notify("All notifications marked as read")
             }}
           >
@@ -1688,7 +2422,8 @@ function Notifications({
           </div>
           <button
             className="icon-button"
-            onClick={() => notify("Notification settings opened")}
+            aria-label="Notification settings"
+            onClick={() => setNotifSettings(true)}
           >
             <Icon name="settings" size={15} />
           </button>
@@ -1696,6 +2431,7 @@ function Notifications({
         <div className="notification-list">
           {visible.map((item) => {
             const unread = item.unread && !readIds.includes(item.id)
+
             return (
               <button
                 className={unread ? "unread" : ""}
@@ -1727,38 +2463,64 @@ function Notifications({
           )}
         </div>
       </section>
+      {notifSettings && (
+        <NotificationSettingsModal
+          onClose={() => setNotifSettings(false)}
+          notify={notify}
+        />
+      )}
     </>
   )
 }
 
 function NotificationsPopover({
   items,
+
   readIds,
+
   markRead,
+
   markAllRead,
+
   notify,
+
   onClose,
+
   openFull,
 }: {
   items: NotificationItem[]
+
   readIds: number[]
+
   markRead: (ids: number[]) => void
+
   markAllRead: () => void
+
   notify: (message: string) => void
+
   onClose: () => void
+
   openFull: () => void
 }) {
   const [filter, setFilter] = useState<"All" | "Unread">("All")
+
+  const [notifSettings, setNotifSettings] = useState(false)
+
   const visible = items.filter(
-    (item) =>
-      filter === "All" || (item.unread && !readIds.includes(item.id)),
+    (item) => filter === "All" || (item.unread && !readIds.includes(item.id)),
   )
+
   const unreadCount = items.filter(
     (item) => item.unread && !readIds.includes(item.id),
   ).length
+
   return (
     <>
-      <button className="notif-scrim" aria-label="Close notifications" onClick={onClose} />
+      <button
+        className="notif-scrim"
+        aria-label="Close notifications"
+        onClick={onClose}
+      />
       <div className="notif-popover" role="dialog" aria-label="Notifications">
         <header className="notif-popover-head">
           <b>
@@ -1779,7 +2541,7 @@ function NotificationsPopover({
           <button
             className="icon-button"
             aria-label="Notification settings"
-            onClick={() => notify("Notification settings opened")}
+            onClick={() => setNotifSettings(true)}
           >
             <Icon name="settings" size={13} />
           </button>
@@ -1787,6 +2549,7 @@ function NotificationsPopover({
         <div className="notif-popover-list">
           {visible.slice(0, 6).map((item) => {
             const unread = item.unread && !readIds.includes(item.id)
+
             return (
               <button
                 key={item.id}
@@ -1826,31 +2589,202 @@ function NotificationsPopover({
           </button>
         </footer>
       </div>
+      {notifSettings && (
+        <NotificationSettingsModal
+          onClose={() => setNotifSettings(false)}
+          notify={notify}
+        />
+      )}
     </>
   )
 }
 
-function Profile({ notify, role }: { notify: (message: string) => void; role: Role }) {
+function SearchPalette({
+  query,
+
+  setQuery,
+
+  results,
+
+  onSelect,
+
+  onClose,
+}: {
+  query: string
+
+  setQuery: (value: string) => void
+
+  results: SearchResult[]
+
+  onSelect: (result: SearchResult) => void
+
+  onClose: () => void
+}) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const [activeIndex, setActiveIndex] = useState(0)
+
+  useEffect(() => {
+    inputRef.current?.focus()
+  }, [])
+  useEffect(() => {
+    setActiveIndex(0)
+  }, [query, results.length])
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "ArrowDown") {
+        event.preventDefault()
+        if (results.length > 0) {
+          setActiveIndex((index) => Math.min(index + 1, results.length - 1))
+        }
+      } else if (event.key === "ArrowUp") {
+        event.preventDefault()
+        setActiveIndex((index) => Math.max(index - 1, 0))
+      } else if (event.key === "Enter" && results[activeIndex]) {
+        event.preventDefault()
+        onSelect(results[activeIndex])
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [activeIndex, onSelect, results])
+
+  return (
+    <div className="modal-scrim search-scrim" onMouseDown={onClose}>
+      <section
+        className="search-palette"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search workspace"
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <label className="search-palette-input">
+          <Icon name="search" size={17} />
+          <input
+            ref={inputRef}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search modules, pages and workspace tools..."
+          />
+          <kbd>ESC</kbd>
+        </label>
+        <div className="search-results">
+          {results.length > 0 ? (
+            results.map((result, index) => (
+              <button
+                className="search-result"
+                key={`${result.screen}-${result.label}`}
+                aria-selected={activeIndex === index}
+                onMouseEnter={() => setActiveIndex(index)}
+                onClick={() => onSelect(result)}
+              >
+                <span className="search-result-icon">
+                  <Icon name={result.icon} size={15} />
+                </span>
+                <span>
+                  <b>{result.label}</b>
+                  <small>{result.description}</small>
+                </span>
+                <Icon name="chevron" size={13} />
+              </button>
+            ))
+          ) : (
+            <div className="search-empty">
+              <Icon name="search" size={22} />
+              <b>No matching workspace items</b>
+              <small>Try a module name, page, or catalog entry.</small>
+            </div>
+          )}
+        </div>
+        <footer className="search-palette-foot">
+          <span>
+            <kbd>↑↓</kbd> Navigate
+          </span>
+          <span>
+            <kbd>↵</kbd> Open
+          </span>
+          <span>
+            <kbd>ESC</kbd> Close
+          </span>
+        </footer>
+      </section>
+    </div>
+  )
+}
+
+function Profile({
+  notify,
+  role,
+}: {
+  notify: (message: string) => void
+  role: Role
+}) {
   const [tab, setTab] = useState("Profile")
+
   const [twoFactor, setTwoFactor] = useState(false)
+
   const [loginAlerts, setLoginAlerts] = useState(true)
+
   const [recoveryCodes, setRecoveryCodes] = useState(false)
+
   const [sessions, setSessions] = useState([
-    { id: 1, device: "MacBook Pro · Chrome", icon: "monitor" as IconName, place: "Berlin, Germany", time: "Active now", current: true },
-    { id: 2, device: "iPhone 15 · Safari", icon: "phone" as IconName, place: "Berlin, Germany", time: "2 hours ago", current: false },
-    { id: 3, device: "Office PC · Edge", icon: "monitor" as IconName, place: "Munich, Germany", time: "Yesterday, 18:40", current: false },
-    { id: 4, device: "iPad Air · NEXUS app", icon: "globe" as IconName, place: "Lisbon, Portugal", time: "May 12 · unrecognised location", current: false, suspicious: true },
+    {
+      id: 1,
+      device: "MacBook Pro · Chrome",
+      icon: "monitor" as IconName,
+      place: "Berlin, Germany",
+      time: "Active now",
+      current: true,
+    },
+
+    {
+      id: 2,
+      device: "iPhone 15 · Safari",
+      icon: "phone" as IconName,
+      place: "Berlin, Germany",
+      time: "2 hours ago",
+      current: false,
+    },
+
+    {
+      id: 3,
+      device: "Office PC · Edge",
+      icon: "monitor" as IconName,
+      place: "Munich, Germany",
+      time: "Yesterday, 18:40",
+      current: false,
+    },
+
+    {
+      id: 4,
+      device: "iPad Air · NEXUS app",
+      icon: "globe" as IconName,
+      place: "Lisbon, Portugal",
+      time: "May 12 · unrecognised location",
+      current: false,
+      suspicious: true,
+    },
   ])
+
   const revokeSession = (id: number) => {
     setSessions((current) => current.filter((session) => session.id !== id))
+
     notify("Session revoked — the device was signed out")
   }
+
   const signOutOthers = () => {
     setSessions((current) => current.filter((session) => session.current))
+
     notify("Signed out of all other sessions")
   }
+
   const account = demoAccounts[role]
+
   const [first, ...rest] = account.name.split(" ")
+
+  const [firstName, setFirstName] = useState(first)
+  const [lastName, setLastName] = useState(rest.join(" "))
+  const [jobTitle, setJobTitle] = useState(account.jobTitle)
+
   return (
     <>
       <PageHeading
@@ -1864,11 +2798,22 @@ function Profile({ notify, role }: { notify: (message: string) => void; role: Ro
             {account.initials}
             <i />
           </span>
-          <h2>{account.name}</h2>
-          <p>{account.jobTitle}</p>
+          <h2>
+            {firstName} {lastName}
+          </h2>
+          <p>{jobTitle}</p>
           <small>{account.email}</small>
           <span className="member-pill">
-            <Icon name={role === "member" ? "user" : role === "developer" ? "code" : "shield"} size={12} />
+            <Icon
+              name={
+                role === "member"
+                  ? "user"
+                  : role === "developer"
+                    ? "code"
+                    : "shield"
+              }
+              size={12}
+            />
             {role === "owner"
               ? "Owner · full access"
               : role === "developer"
@@ -1881,7 +2826,9 @@ function Profile({ notify, role }: { notify: (message: string) => void; role: Ro
               <b>{account.memberSince}</b>
             </div>
             <div>
-              <span>{role === "member" ? "Assigned modules" : "Modules managed"}</span>
+              <span>
+                {role === "member" ? "Assigned modules" : "Modules managed"}
+              </span>
               <b>{account.moduleCount}</b>
             </div>
             <div>
@@ -1913,11 +2860,17 @@ function Profile({ notify, role }: { notify: (message: string) => void; role: Ro
               <div className="form-grid">
                 <label>
                   <span>First name</span>
-                  <input defaultValue={first} />
+                  <input
+                    onChange={(event) => setFirstName(event.target.value)}
+                    value={firstName}
+                  />
                 </label>
                 <label>
                   <span>Last name</span>
-                  <input defaultValue={rest.join(" ")} />
+                  <input
+                    onChange={(event) => setLastName(event.target.value)}
+                    value={lastName}
+                  />
                 </label>
                 <label className="full">
                   <span>Email address</span>
@@ -1930,7 +2883,10 @@ function Profile({ notify, role }: { notify: (message: string) => void; role: Ro
                 </label>
                 <label className="full">
                   <span>Job title</span>
-                  <input defaultValue={account.jobTitle} />
+                  <input
+                    onChange={(event) => setJobTitle(event.target.value)}
+                    value={jobTitle}
+                  />
                 </label>
               </div>
               <div className="form-actions">
@@ -1978,17 +2934,23 @@ function Profile({ notify, role }: { notify: (message: string) => void; role: Ro
                     }
                   >
                     <i />
-                    {twoFactor ? "Enabled · TOTP app configured" : "Not enabled"}
+                    {twoFactor
+                      ? "Enabled · TOTP app configured"
+                      : "Not enabled"}
                   </span>
                 </div>
                 <button
                   className={twoFactor ? "secondary-button" : "primary-button"}
                   onClick={() => {
                     setTwoFactor(!twoFactor)
+
                     if (!twoFactor) {
-                      notify("Scan the QR code in your authenticator app to finish 2FA setup")
+                      notify(
+                        "Scan the QR code in your authenticator app to finish 2FA setup",
+                      )
                     } else {
                       setRecoveryCodes(false)
+
                       notify("Two-factor authentication disabled")
                     }
                   }}
@@ -2011,7 +2973,9 @@ function Profile({ notify, role }: { notify: (message: string) => void; role: Ro
                     </div>
                     <button
                       className="text-button"
-                      onClick={() => notify("QR code and setup key shown again")}
+                      onClick={() =>
+                        notify("QR code and setup key shown again")
+                      }
                     >
                       Re-enrol device
                     </button>
@@ -2026,9 +2990,12 @@ function Profile({ notify, role }: { notify: (message: string) => void; role: Ro
                       </small>
                     </div>
                     <button
-                      className={recoveryCodes ? "text-button" : "secondary-button"}
+                      className={
+                        recoveryCodes ? "text-button" : "secondary-button"
+                      }
                       onClick={() => {
                         setRecoveryCodes(true)
+
                         notify(
                           recoveryCodes
                             ? "New recovery codes generated — old ones are invalid"
@@ -2051,6 +3018,7 @@ function Profile({ notify, role }: { notify: (message: string) => void; role: Ro
                       aria-pressed={loginAlerts}
                       onClick={() => {
                         setLoginAlerts(!loginAlerts)
+
                         notify(
                           loginAlerts
                             ? "New sign-in alerts turned off"
@@ -2073,7 +3041,9 @@ function Profile({ notify, role }: { notify: (message: string) => void; role: Ro
                 </div>
                 <button
                   className="secondary-button"
-                  onClick={() => notify("Passkey creation started — confirm with Touch ID")}
+                  onClick={() =>
+                    notify("Passkey creation started — confirm with Touch ID")
+                  }
                 >
                   Add passkey
                 </button>
@@ -2143,72 +3113,121 @@ function Profile({ notify, role }: { notify: (message: string) => void; role: Ro
 /* ---------- Owner (administrator) screens ---------- */
 
 // SHDB HOME screen — port of the static shdb/index.html prototype (dark theme)
+
 type ShdbModule = {
   icon: string
+
   tone: string
+
   name: string
+
   version: string
+
   status: string
+
   state: string
+
   desc: string
+
   tags: string[]
 }
 
 const shdbModules: ShdbModule[] = [
   {
     icon: "✉",
+
     tone: "blue",
+
     name: "Почта",
+
     version: "v1.4.2",
+
     status: "ЖИВОЙ",
+
     state: "ok",
+
     desc: "Корпоративная почта на своём домене: веб-клиент, алиасы, антиспам.",
+
     tags: ["smtp/imap", "dkim", "антиспам"],
   },
+
   {
     icon: "☁",
+
     tone: "green",
+
     name: "Облака",
+
     version: "v2.0.1",
+
     status: "ЖИВОЙ",
+
     state: "ok",
+
     desc: "Файловое хранилище компании: доступ по ссылкам, синхронизация папок.",
+
     tags: ["webdav", "квоты", "версии"],
   },
+
   {
     icon: "💬",
+
     tone: "amber",
+
     name: "Чаты",
+
     version: "v3.1.0",
+
     status: "ОБНОВА",
+
     state: "warn",
+
     desc: "Внутренний мессенджер: каналы по отделам, личные диалоги, webhook-боты.",
+
     tags: ["каналы", "личка", "боты"],
   },
+
   {
     icon: "📋",
+
     tone: "violet",
+
     name: "Учёт заявок",
+
     version: "v0.3.1",
+
     status: "СВОЙ",
+
     state: "own",
+
     desc: "Самописный модуль: заявки от клиентов, распределение по дежурным, отчёты.",
+
     tags: ["тикеты", "срочные", "отчёт"],
   },
 ]
 
 function ShdbModuleCard({
   module,
+
   notify,
+
   canConfigure,
 }: {
   module: ShdbModule
+
   notify: (message: string) => void
+
   canConfigure: boolean
 }) {
   return (
     <div
-      className={`sh-mod-card${module.state === "warn" ? " updating" : module.state === "own" ? " own" : ""}`}
+      className={`sh-mod-card${
+        module.state === "warn"
+          ? " updating"
+          : module.state === "own"
+            ? " own"
+            : ""
+      }`}
     >
       <div className="sh-mod-head">
         <div className={`sh-module-icon ${module.tone}`}>{module.icon}</div>
@@ -2216,7 +3235,9 @@ function ShdbModuleCard({
           <b>{module.name}</b>
           <code>{module.version}</code>
         </div>
-        <span className={`sh-badge mod-status ${module.state}`}>{module.status}</span>
+        <span className={`sh-badge mod-status ${module.state}`}>
+          {module.status}
+        </span>
       </div>
       <p className="sh-mod-desc">{module.desc}</p>
       <div className="sh-mod-tags">
@@ -2225,12 +3246,17 @@ function ShdbModuleCard({
         ))}
       </div>
       <div className="sh-mod-foot">
-        <button className="sh-btn sm primary" onClick={() => notify(`${module.name}: открытие интерфейса модуля`)}>
+        <button
+          className="sh-btn sm primary"
+          onClick={() => notify(`${module.name}: открытие интерфейса модуля`)}
+        >
           Открыть
         </button>
         <button
           className="sh-btn sm ghost mod-gear"
-          title={canConfigure ? "Настройка модуля" : "Настройка доступна владельцу"}
+          title={
+            canConfigure ? "Настройка модуля" : "Настройка доступна владельцу"
+          }
           onClick={() =>
             notify(
               canConfigure
@@ -2247,27 +3273,40 @@ function ShdbModuleCard({
 }
 
 // HOME — один и тот же дашборд, но каждый видит только то, что разрешено его ролью
+
 function ShdbHome({
   notify,
+
   navigate,
+
   role,
 }: {
   notify: (message: string) => void
+
   navigate: (screen: Screen) => void
+
   role: Role
 }) {
   const isOwner = role === "owner"
+
   const isDeveloper = role === "developer"
+
   const isMember = role === "member"
+
   // Модули, к которым у участника есть доступ (демо-назначение)
-  const memberAccess = ["Почта", "Облака", "Чаты"]
 
   return (
     <div className="shdb-home" data-shdb>
       {/* HEADER */}
       <div className="sh-page-head">
         <div>
-          <h1>{isOwner ? "Обзор системы" : isDeveloper ? "Обзор платформы" : "Мой рабочий день"}</h1>
+          <h1>
+            {isOwner
+              ? "Обзор системы"
+              : isDeveloper
+                ? "Обзор платформы"
+                : "Мой рабочий день"}
+          </h1>
           <p>
             <code className="sh-inline-code">shdb.local</code> ·{" "}
             {isOwner
@@ -2282,19 +3321,29 @@ function ShdbHome({
             <button
               className="sh-btn ghost"
               onClick={() =>
-                notify(isOwner ? "Проверка запущена: все модули, диск, бэкапы" : "Проверка запущена: ваши модули (auth-core, ticketboard)")
+                notify(
+                  isOwner
+                    ? "Проверка запущена: все модули, диск, бэкапы"
+                    : "Проверка запущена: ваши модули (auth-core, ticketboard)",
+                )
               }
             >
               ↻ Проверить всё
             </button>
           )}
           {(isOwner || isDeveloper) && (
-            <button className="sh-btn primary" onClick={() => navigate("Builder")}>
+            <button
+              className="sh-btn primary"
+              onClick={() => navigate("Builder")}
+            >
               ⚒ Свой модуль
             </button>
           )}
           {isMember && (
-            <button className="sh-btn primary" onClick={() => navigate("Notifications")}>
+            <button
+              className="sh-btn primary"
+              onClick={() => navigate("Notifications")}
+            >
               🔔 Уведомления
             </button>
           )}
@@ -2308,15 +3357,28 @@ function ShdbHome({
             <div className="sh-alert-icon">⚠</div>
             <div className="sh-alert-text">
               <b>Диск /var/data на 86%</b>
-              <p>Чисти или расширяй. Осталось 72 ГБ — при текущем темпе место закончится через ~9 дней.</p>
+              <p>
+                Чисти или расширяй. Осталось 72 ГБ — при текущем темпе место
+                закончится через ~9 дней.
+              </p>
             </div>
             <div className="sh-alert-actions">
               {isOwner ? (
-                <button className="sh-btn sm ghost" onClick={() => notify("Настройки → Хранилище: очистка и ротация логов")}>
+                <button
+                  className="sh-btn sm ghost"
+                  onClick={() =>
+                    notify("Настройки → Хранилище: очистка и ротация логов")
+                  }
+                >
                   Подробнее
                 </button>
               ) : (
-                <button className="sh-btn sm ghost" onClick={() => notify("Запрос на расширение диска отправлен владельцу")}>
+                <button
+                  className="sh-btn sm ghost"
+                  onClick={() =>
+                    notify("Запрос на расширение диска отправлен владельцу")
+                  }
+                >
                   Запросить место
                 </button>
               )}
@@ -2326,15 +3388,28 @@ function ShdbHome({
             <div className="sh-alert-icon">✗</div>
             <div className="sh-alert-text">
               <b>Ночной бэкап почты упал: нет места</b>
-              <p>smtp-backup · 02:00 — ошибка записи на /var/data. Почта не резервировалась последнюю ночь.</p>
+              <p>
+                smtp-backup · 02:00 — ошибка записи на /var/data. Почта не
+                резервировалась последнюю ночь.
+              </p>
             </div>
             <div className="sh-alert-actions">
               {isOwner && (
-                <button className="sh-btn sm ghost" onClick={() => notify("smtp-backup перезапущен в ручном режиме")}>
+                <button
+                  className="sh-btn sm ghost"
+                  onClick={() =>
+                    notify("smtp-backup перезапущен в ручном режиме")
+                  }
+                >
                   Повторить
                 </button>
               )}
-              <button className="sh-btn sm ghost" onClick={() => notify("Аудит: запись syslog — ENOSPC на /var/data")}>
+              <button
+                className="sh-btn sm ghost"
+                onClick={() =>
+                  notify("Аудит: запись syslog — ENOSPC на /var/data")
+                }
+              >
                 Подробнее
               </button>
             </div>
@@ -2346,10 +3421,16 @@ function ShdbHome({
           <div className="sh-alert-icon">ℹ</div>
           <div className="sh-alert-text">
             <b>Чаты обновляются до v3.1.0</b>
-            <p>Возможны краткие перерывы в течение часа. Всё остальное работает штатно.</p>
+            <p>
+              Возможны краткие перерывы в течение часа. Всё остальное работает
+              штатно.
+            </p>
           </div>
           <div className="sh-alert-actions">
-            <button className="sh-btn sm ghost" onClick={() => notify("Открыт журнал обновления модуля «Чаты»")}>
+            <button
+              className="sh-btn sm ghost"
+              onClick={() => notify("Открыт журнал обновления модуля «Чаты»")}
+            >
               Журнал
             </button>
           </div>
@@ -2393,6 +3474,7 @@ function ShdbHome({
                   href="#builder"
                   onClick={(event) => {
                     event.preventDefault()
+
                     navigate("Builder")
                   }}
                 >
@@ -2426,6 +3508,7 @@ function ShdbHome({
                   href="#builder"
                   onClick={(event) => {
                     event.preventDefault()
+
                     navigate("Builder")
                   }}
                 >
@@ -2488,6 +3571,7 @@ function ShdbHome({
                   href="#notifications"
                   onClick={(event) => {
                     event.preventDefault()
+
                     navigate("Notifications")
                   }}
                 >
@@ -2527,32 +3611,67 @@ function ShdbHome({
         <div className="sh-card-head">
           <h2>{isMember ? "Мои модули" : "Модули"}</h2>
           {!isMember && (
-            <button className="sh-btn sm ghost" onClick={() => navigate(isOwner ? "Store" : "Catalog")}>
+            <button
+              className="sh-btn sm ghost"
+              onClick={() => navigate(isOwner ? "Store" : "Catalog")}
+            >
               Каталог модулей →
             </button>
           )}
         </div>
         <div className="sh-card-body">
           <div className="sh-module-grid">
-            {(isMember ? shdbModules.filter((module) => memberAccess.includes(module.name)) : shdbModules).map(
+            {(isMember
+              ? shdbModules.filter((module) =>
+                  memberAccess.includes(module.name),
+                )
+              : shdbModules
+            ).map(
               (module) => (
-                <ShdbModuleCard key={module.name} module={module} notify={notify} canConfigure={!isMember} />
+                <ShdbModuleCard
+                  key={module.name}
+                  module={module}
+                  notify={notify}
+                  canConfigure={!isMember}
+                />
               ),
             )}
             {isMember && (
-              <div className="sh-empty-hint" style={{ display: "grid", gap: 8, placeContent: "center" }}>
+              <div
+                className="sh-empty-hint"
+                style={{ display: "grid", gap: 8, placeContent: "center" }}
+              >
                 <b>«Учёт заявок» скрыт для вашей роли</b>
-                <span>Модуль назначен другим отделам. Нужен доступ? Попросите владельца.</span>
-                <button className="sh-btn sm ghost" onClick={() => notify("Запрос доступа к модулю «Учёт заявок» отправлен владельцу")}>
+                <span>
+                  Модуль назначен другим отделам. Нужен доступ? Попросите
+                  владельца.
+                </span>
+                <button
+                  className="sh-btn sm ghost"
+                  onClick={() =>
+                    notify(
+                      "Запрос доступа к модулю «Учёт заявок» отправлен владельцу",
+                    )
+                  }
+                >
                   Запросить доступ
                 </button>
               </div>
             )}
             {!isMember && (
-              <button className="sh-mod-card add" onClick={() => notify("Мастер установки модуля: каталог или свой манифест")}>
+              <button
+                className="sh-mod-card add"
+                onClick={() =>
+                  notify("Мастер установки модуля: каталог или свой манифест")
+                }
+              >
                 <div className="add-plus">+</div>
                 <b>Установить модуль</b>
-                <span className="muted small">{isOwner ? "из каталога или свой манифест" : "из каталога (публикация — через владельца)"}</span>
+                <span className="muted small">
+                  {isOwner
+                    ? "из каталога или свой манифест"
+                    : "из каталога (публикация — через владельца)"}
+                </span>
               </button>
             )}
           </div>
@@ -2564,39 +3683,76 @@ function ShdbHome({
         <div className="sh-quick-actions">
           {isOwner && (
             <>
-              <button className="sh-btn" onClick={() => notify("Пользователи → форма приглашения юзера")}>
+              <button
+                className="sh-btn"
+                onClick={() => notify("Пользователи → форма приглашения юзера")}
+              >
                 + Добавить юзера
               </button>
-              <button className="sh-btn" onClick={() => notify("Мастер установки модуля запущен")}>
+              <button
+                className="sh-btn"
+                onClick={() => notify("Мастер установки модуля запущен")}
+              >
                 + Установить модуль
               </button>
-              <button className="sh-btn" onClick={() => notify("Ручной бэкап всех модулей выполнен (кроме почты — см. алерт)")}>
+              <button
+                className="sh-btn"
+                onClick={() =>
+                  notify(
+                    "Ручной бэкап всех модулей выполнен (кроме почты — см. алерт)",
+                  )
+                }
+              >
                 ↻ Бэкап
               </button>
             </>
           )}
           {isDeveloper && (
             <>
-              <button className="sh-btn" onClick={() => notify("Конструктор: новый манифест модуля")}>
+              <button
+                className="sh-btn"
+                onClick={() => notify("Конструктор: новый манифест модуля")}
+              >
                 ⚒ Новый модуль
               </button>
-              <button className="sh-btn" onClick={() => notify("Сборка auth-core запущена на staging")}>
+              <button
+                className="sh-btn"
+                onClick={() => notify("Сборка auth-core запущена на staging")}
+              >
                 🧪 Собрать auth-core
               </button>
-              <button className="sh-btn" onClick={() => notify("Запрос владельцу: перезапустить прод-контейнер почты")}>
+              <button
+                className="sh-btn"
+                onClick={() =>
+                  notify("Запрос владельцу: перезапустить прод-контейнер почты")
+                }
+              >
                 ✉ Запросить рестарт почты
               </button>
             </>
           )}
           {isMember && (
             <>
-              <button className="sh-btn" onClick={() => notify("Почта: открыт входящий ящик alex@northstar.dev")}>
+              <button
+                className="sh-btn"
+                onClick={() =>
+                  notify("Почта: открыт входящий ящик alex@northstar.dev")
+                }
+              >
                 ✉ Перейти в почту
               </button>
-              <button className="sh-btn" onClick={() => notify("Облака: мои файлы (8.2G из 20G)")}>
+              <button
+                className="sh-btn"
+                onClick={() => notify("Облака: мои файлы (8.2G из 20G)")}
+              >
                 ☁ Мои файлы
               </button>
-              <button className="sh-btn" onClick={() => notify("Профиль → Безопасность: управление сессиями")}>
+              <button
+                className="sh-btn"
+                onClick={() =>
+                  notify("Профиль → Безопасность: управление сессиями")
+                }
+              >
                 🔐 Мои сессии
               </button>
             </>
@@ -2608,26 +3764,75 @@ function ShdbHome({
 }
 
 // ── Экран «Бэкапы» — роли видят разный набор строк и действий ────────
-const backupRows = [
-  { module: "✉ Почта", last: "—", size: "—", schedule: "03:00", status: "sdox" as const, ownerOnly: false },
-  { module: "☁ Облака", last: "02:14", size: "38G", schedule: "03:00", status: "ok" as const, ownerOnly: false },
-  { module: "💬 Чаты", last: "02:31", size: "2.1G", schedule: "03:00", status: "ok" as const, ownerOnly: false },
-  { module: "📋 Учёт заявок", last: "02:40", size: "12M", schedule: "03:00", status: "ok" as const, ownerOnly: true },
+
+const backupRows: BackupRecord[] = [
+  {
+    module: "✉ Почта",
+    last: "—",
+    size: "—",
+    schedule: "03:00",
+    status: "failed",
+    ownerOnly: false,
+  },
+
+  {
+    module: "☁ Облака",
+    last: "02:14",
+    size: "38G",
+    schedule: "03:00",
+    status: "ok" as const,
+    ownerOnly: false,
+  },
+
+  {
+    module: "💬 Чаты",
+    last: "02:31",
+    size: "2.1G",
+    schedule: "03:00",
+    status: "ok" as const,
+    ownerOnly: false,
+  },
+
+  {
+    module: "📋 Учёт заявок",
+    last: "02:40",
+    size: "12M",
+    schedule: "03:00",
+    status: "ok" as const,
+    ownerOnly: true,
+  },
 ]
 
 function ShdbBackups({
   notify,
+
   role,
+
+  rows: backupRowsState,
+
+  onRun,
+
+  onRestore,
 }: {
   notify: (message: string) => void
+
   role: Role
+
+  rows: BackupRecord[]
+
+  onRun: () => void
+
+  onRestore: (module: string) => void
 }) {
   const isOwner = role === "owner"
+
   const isDeveloper = role === "developer"
+
   // Участник: только модули, к которым у него доступ (демо-назначение как на Home)
-  const memberAccess = ["Почта", "Облака", "Чаты"]
-  const rows = backupRows.filter((row) => {
+
+  const rows = backupRowsState.filter((row) => {
     if (isOwner || isDeveloper) return true
+
     return memberAccess.some((name) => row.module.includes(name))
   })
 
@@ -2648,16 +3853,7 @@ function ShdbBackups({
         </div>
         <div className="sh-page-actions">
           {(isOwner || isDeveloper) && (
-            <button
-              className="sh-btn primary"
-              onClick={() =>
-                notify(
-                  isOwner
-                    ? "Ручной прогон бэкапа запущен: все модули (почта — приоритет)"
-                    : "Прогон бэкапа ваших модулей (auth-core, ticketboard) запущен"
-                )
-              }
-            >
+            <button className="sh-btn primary" onClick={onRun}>
               ↻ Бэкапнуть щас
             </button>
           )}
@@ -2671,13 +3867,19 @@ function ShdbBackups({
             <div className="sh-alert-icon">✗</div>
             <div className="sh-alert-text">
               <b>smtp-backup упал в 02:00: ENOSPC на /var/data</b>
-              <p>Почта не резервировалась последнюю ночь. Освободите место или расширьте том, затем повторите.</p>
+              <p>
+                Почта не резервировалась последнюю ночь. Освободите место или
+                расширьте том, затем повторите.
+              </p>
             </div>
             <div className="sh-alert-actions">
-              <button className="sh-btn sm ghost" onClick={() => notify("smtp-backup перезапущен вручную")}>
+              <button className="sh-btn sm ghost" onClick={onRun}>
                 Повторить
               </button>
-              <button className="sh-btn sm ghost" onClick={() => notify("syslog: nightly@02:00 exit=70 (ENOSPC)")}>
+              <button
+                className="sh-btn sm ghost"
+                onClick={() => notify("syslog: nightly@02:00 exit=70 (ENOSPC)")}
+              >
                 Подробнее
               </button>
             </div>
@@ -2709,18 +3911,35 @@ function ShdbBackups({
             </thead>
             <tbody>
               {rows.map((row) => {
-                const failed = row.status === "sdox"
+                const failed = row.status === "failed"
+
+                const running = row.status === "running"
+
                 return (
                   <tr key={row.module}>
                     <td>{row.module}</td>
-                    <td><code className="sh-inline-code">{row.last}</code></td>
-                    <td><code className="sh-inline-code">{row.size}</code></td>
-                    <td><code className="sh-inline-code">{row.schedule}</code></td>
+                    <td>
+                      <code className="sh-inline-code">{row.last}</code>
+                    </td>
+                    <td>
+                      <code className="sh-inline-code">{row.size}</code>
+                    </td>
+                    <td>
+                      <code className="sh-inline-code">{row.schedule}</code>
+                    </td>
                     <td>
                       {failed ? (
-                        <span className="sh-badge err"><i />СДОХ</span>
+                        <span
+                          className={`sh-badge ${running ? "warn" : "err"}`}
+                        >
+                          <i />
+                          {running ? "В ПРОЦЕССЕ" : "СДОХ"}
+                        </span>
                       ) : (
-                        <span className="sh-badge ok"><i />ОК</span>
+                        <span className="sh-badge ok">
+                          <i />
+                          {row.status === "restored" ? "ВОССТАНОВЛЕН" : "ОК"}
+                        </span>
                       )}
                     </td>
                     <td className="right">
@@ -2728,22 +3947,30 @@ function ShdbBackups({
                         <button
                           className="sh-btn sm ghost"
                           disabled={!isOwner}
-                          title={isOwner ? undefined : "Повтор ночных бэкапов — только владелец"}
-                          onClick={() => notify("smtp-backup перезапущен вручную")}
+                          title={
+                            isOwner
+                              ? undefined
+                              : "Повтор ночных бэкапов — только владелец"
+                          }
+                          onClick={() => onRun()}
                         >
                           Повторить
                         </button>
                       ) : isOwner ? (
                         <button
                           className="sh-btn sm ghost"
-                          onClick={() => notify(`Откат ${row.module} на снапшот ${row.last} требует подтверждения в Настройках → Безопасность`)}
+                          onClick={() => onRestore(row.module)}
                         >
                           Откатить
                         </button>
                       ) : (
                         <button
                           className="sh-btn sm ghost"
-                          onClick={() => notify(`Запрос на откат ${row.module} отправлен владельцу`)}
+                          onClick={() =>
+                            notify(
+                              `Запрос на откат ${row.module} отправлен владельцу`,
+                            )
+                          }
                         >
                           Запросить откат
                         </button>
@@ -2764,7 +3991,10 @@ function ShdbBackups({
             <div className="rule-num">3·2·1</div>
             <div>
               <b>Три копии, два носителя, одна вне площадки.</b>
-              <p>Шифрование AES-256. Ключи — только у владельца; разработчик и участник работают через запросы.</p>
+              <p>
+                Шифрование AES-256. Ключи — только у владельца; разработчик и
+                участник работают через запросы.
+              </p>
             </div>
           </div>
         </div>
@@ -2774,6 +4004,15 @@ function ShdbBackups({
 }
 
 function Overview({ navigate }: { navigate: (screen: Screen) => void }) {
+  const [period, setPeriod] = useState<"7d" | "30d" | "90d">("7d")
+
+  const activity =
+    period === "7d"
+      ? [38, 52, 44, 67, 58, 76, 64]
+      : period === "30d"
+        ? [44, 61, 48, 72, 66, 81, 70]
+        : [52, 68, 61, 78, 71, 88, 82]
+
   return (
     <>
       <PageHeading
@@ -2821,6 +4060,74 @@ function Overview({ navigate }: { navigate: (screen: Screen) => void }) {
           <span className="micro-label">Backup degraded</span>
         </article>
       </section>
+      <section className="overview-bottom metrics-widgets">
+        <article className="panel activity-panel">
+          <div className="panel-header">
+            <div>
+              <h2>Workspace activity</h2>
+              <p>Module events across the selected period</p>
+            </div>
+            <div className="filter-pills compact-pills">
+              {(["7d", "30d", "90d"] as const).map((value) => (
+                <button
+                  key={value}
+                  className={period === value ? "active" : ""}
+                  onClick={() => setPeriod(value)}
+                >
+                  {value}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="metric-chart" aria-label={`Activity for ${period}`}>
+            {activity.map((value, index) => (
+              <span
+                key={index}
+                style={{ height: `${value}%` }}
+                title={`${value} events`}
+              />
+            ))}
+          </div>
+          <div className="chart-labels">
+            <span>Mon</span>
+            <span>Tue</span>
+            <span>Wed</span>
+            <span>Thu</span>
+            <span>Fri</span>
+            <span>Sat</span>
+            <span>Sun</span>
+          </div>
+        </article>
+        <article className="panel health-panel">
+          <div className="panel-header">
+            <div>
+              <h2>Resource forecast</h2>
+              <p>Current usage and recommended limits</p>
+            </div>
+          </div>
+          <div className="forecast-row">
+            <span>Storage</span>
+            <b>82%</b>
+            <div className="usage-track">
+              <span style={{ width: "82%" }} />
+            </div>
+          </div>
+          <div className="forecast-row">
+            <span>Memory</span>
+            <b>61%</b>
+            <div className="usage-track">
+              <span style={{ width: "61%" }} />
+            </div>
+          </div>
+          <div className="forecast-row">
+            <span>CPU</span>
+            <b>34%</b>
+            <div className="usage-track">
+              <span style={{ width: "34%" }} />
+            </div>
+          </div>
+        </article>
+      </section>
 
       <div className="section-title">
         <div>
@@ -2839,6 +4146,7 @@ function Overview({ navigate }: { navigate: (screen: Screen) => void }) {
               : module.status === "Syncing" || module.status === "Warning"
                 ? "warning"
                 : "offline"
+
           return (
             <article className="module-card" key={module.name}>
               <div className="module-card-top">
@@ -2856,7 +4164,9 @@ function Overview({ navigate }: { navigate: (screen: Screen) => void }) {
                 <b>{"usage" in module ? module.usage : "8.4 GB"}</b>
               </div>
               <div className="metric-track">
-                <span style={{ width: `${"load" in module ? module.load : 45}%` }} />
+                <span
+                  style={{ width: `${"load" in module ? module.load : 45}%` }}
+                />
               </div>
             </article>
           )
@@ -2963,37 +4273,82 @@ function Overview({ navigate }: { navigate: (screen: Screen) => void }) {
 
 function ModuleStore({
   notify,
+
   catalog,
 }: {
   notify: (message: string) => void
+
   catalog: CatalogEntry[]
 }) {
   const [query, setQuery] = useState("")
+
   const [filter, setFilter] = useState("All")
+
   const [installed, setInstalled] = useState<Record<string, boolean>>(
-    Object.fromEntries(storeApps.map((app) => [app.name, app.installed])),
+    () =>
+      readStored(
+        "nexus-installed-modules",
+        Object.fromEntries(storeApps.map((app) => [app.name, app.installed])),
+      ),
   )
+
+  const [installing, setInstalling] = useState<string | null>(null)
+
+  const [sort, setSort] = useState<StoreSort>("popularity")
+
+  useEffect(() => {
+    writeStored("nexus-installed-modules", installed)
+  }, [installed])
+
   // Custom packages published from the local catalog appear as store entries
+
   const customApps: StoreApp[] = catalog
-    .filter((entry) => entry.status === "Published" || entry.status === "Deployed")
+
+    .filter(
+      (entry) => entry.status === "Published" || entry.status === "Deployed",
+    )
+
     .map((entry) => ({
       name: entry.name,
+
       icon: entry.icon,
+
       color: entry.color,
+
       category: entry.kind === "Sub-module" ? "Custom add-on" : "Custom",
+
       description: `${entry.description} Built in-house · v${entry.version}`,
+
       installed: true,
+
       custom: true,
     }))
+
   const allApps: StoreApp[] = [...customApps, ...storeApps]
-  const visible = allApps.filter(
-    (app) =>
-      (filter === "All" ||
-        (filter === "Installed" && installed[app.name]) ||
-        (filter === "Available" && !installed[app.name])) &&
-      (app.name.toLowerCase().includes(query.toLowerCase()) ||
-        app.description.toLowerCase().includes(query.toLowerCase())),
-  )
+  const isInstalled = (app: StoreApp) => installed[app.name] ?? app.installed
+  const visible = allApps
+    .filter(
+      (app) =>
+        (filter === "All" ||
+          (filter === "Installed" && isInstalled(app)) ||
+          (filter === "Available" && !isInstalled(app))) &&
+        (app.name.toLowerCase().includes(query.toLowerCase()) ||
+          app.description.toLowerCase().includes(query.toLowerCase())),
+    )
+    .sort((a, b) => {
+      if (sort === "name") return a.name.localeCompare(b.name)
+      if (sort === "installed") {
+        return Number(isInstalled(b)) - Number(isInstalled(a))
+      }
+      return (b.popularity ?? 0) - (a.popularity ?? 0)
+    })
+
+  const sortLabels: Record<StoreSort, string> = {
+    popularity: "Sorted by popularity",
+    name: "Sorted by name",
+    installed: "Installed first",
+  }
+
   return (
     <>
       <PageHeading
@@ -3002,7 +4357,14 @@ function ModuleStore({
         description="Install and manage the tools available to your team."
       />
       <div className="market-toolbar">
-        <div style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
+        <div
+          style={{
+            display: "flex",
+            gap: 14,
+            alignItems: "center",
+            flexWrap: "wrap",
+          }}
+        >
           <label className="search-field compact">
             <Icon name="search" size={14} />
             <input
@@ -3023,8 +4385,16 @@ function ModuleStore({
             ))}
           </div>
         </div>
-        <button className="sort-button" onClick={() => notify("Sorted by popularity")}>
-          Sorted by popularity <Icon name="chevron" size={12} />
+        <button
+          className="sort-button"
+          onClick={() => {
+            const order: StoreSort[] = ["popularity", "name", "installed"]
+            const next = order[(order.indexOf(sort) + 1) % order.length]
+            setSort(next)
+            notify(sortLabels[next])
+          }}
+        >
+          {sortLabels[sort]} <Icon name="chevron" size={12} />
         </button>
       </div>
 
@@ -3044,6 +4414,7 @@ function ModuleStore({
             className="install-button"
             onClick={() => {
               setInstalled((current) => ({ ...current, Video: true }))
+
               notify("Video installation started")
             }}
           >
@@ -3063,7 +4434,9 @@ function ModuleStore({
       <div className="section-title">
         <div>
           <h2>All modules</h2>
-          <p>{visible.length} of {allApps.length} shown</p>
+          <p>
+            {visible.length} of {allApps.length} shown
+          </p>
         </div>
       </div>
       <section className="store-grid">
@@ -3073,7 +4446,7 @@ function ModuleStore({
               <span className={`app-icon large ${app.color}`}>
                 <Icon name={app.icon} size={24} />
               </span>
-              {installed[app.name] ? (
+              {isInstalled(app) ? (
                 <span className="installed">
                   <Icon name="check" size={12} />
                   Installed
@@ -3084,17 +4457,35 @@ function ModuleStore({
             <h3>{app.name}</h3>
             <p>{app.description}</p>
             <button
-              className={installed[app.name] ? "secondary-button" : "install-button"}
+              className={
+                isInstalled(app) ? "secondary-button" : "install-button"
+              }
               onClick={() => {
-                if (installed[app.name]) {
+                if (isInstalled(app)) {
                   notify(`${app.name} opened`)
                 } else {
-                  setInstalled((current) => ({ ...current, [app.name]: true }))
+                  setInstalling(app.name)
+
                   notify(`${app.name} installation started`)
+
+                  window.setTimeout(() => {
+                    setInstalled((current) => ({
+                      ...current,
+                      [app.name]: true,
+                    }))
+
+                    setInstalling(null)
+
+                    notify(`${app.name} installed and ready for the team`)
+                  }, 900)
                 }
               }}
             >
-              {installed[app.name] ? "Manage" : "Install"}
+              {installing === app.name
+                ? "Installing…"
+                : isInstalled(app)
+                  ? "Manage"
+                  : "Install"}
             </button>
           </article>
         ))}
@@ -3110,11 +4501,223 @@ function ModuleStore({
   )
 }
 
+function InviteMemberModal({
+  onClose,
+
+  invite,
+}: {
+  onClose: () => void
+
+  invite: (member: Member) => void
+}) {
+  const [email, setEmail] = useState("")
+
+  const [role, setRole] = useState<MemberRole>("Member")
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose()
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [onClose])
+
+  const trimmed = email.trim()
+
+  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)
+
+  const submit = () => {
+    if (!valid) return
+
+    const local = trimmed.split("@")[0]
+
+    const parts = local.split(/[._-]+/).filter(Boolean)
+
+    const name =
+      parts.map((part) => part[0].toUpperCase() + part.slice(1)).join(" ") ||
+      local
+
+    const initials =
+      parts
+        .slice(0, 2)
+        .map((part) => part[0].toUpperCase())
+        .join("") || trimmed[0].toUpperCase()
+
+    const palettes = ["violet", "blue", "orange", "green", "pink"] as const
+
+    invite({
+      name,
+
+      email: trimmed,
+
+      initials,
+
+      avatar: palettes[name.length % palettes.length],
+
+      role,
+
+      status: "invited",
+
+      lastActive: "Invite pending",
+    })
+  }
+
+  return (
+    <div className="modal-scrim" onClick={onClose}>
+      <div
+        className="modal narrow"
+        role="dialog"
+        aria-label="Invite member"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="modal-head">
+          <span className="stat-icon">
+            <Icon name="user" size={16} />
+          </span>
+          <div>
+            <h2>Invite member</h2>
+            <p>Send an invitation to join the Northstar Labs workspace.</p>
+          </div>
+          <button className="icon-button" aria-label="Close" onClick={onClose}>
+            <Icon name="x" size={15} />
+          </button>
+        </div>
+        <div className="modal-body">
+          <label className="field">
+            <span>Email address</span>
+            <input
+              autoFocus
+              placeholder="name@company.com"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              onKeyDown={(event) => event.key === "Enter" && submit()}
+            />
+          </label>
+          <label className="field">
+            <span>Role</span>
+            <select
+              value={role}
+              onChange={(event) => setRole(event.target.value as MemberRole)}
+            >
+              <option value="Member">Member — use modules</option>
+              <option value="Admin">Admin — manage modules and members</option>
+            </select>
+          </label>
+          {trimmed.length > 0 && !valid && (
+            <p className="field-error">Enter a valid email address.</p>
+          )}
+        </div>
+        <div className="modal-foot">
+          <button className="secondary-button" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="primary-button" disabled={!valid} onClick={submit}>
+            Send invitation
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function Members({ notify }: { notify: (message: string) => void }) {
   const [page, setPage] = useState(0)
+  const [query, setQuery] = useState("")
+  const [filter, setFilter] = useState<"Everyone" | "Admins" | "Members">(
+    "Everyone",
+  )
+
+  const [members, setMembers] = useState<Member[]>(() =>
+    readStored("nexus-members", teamMembers),
+  )
+
+  const [inviting, setInviting] = useState(false)
+
+  const [openRole, setOpenRole] = useState<string | null>(null)
+
+  const [openActions, setOpenActions] = useState<string | null>(null)
+
+  useEffect(() => {
+    writeStored("nexus-members", members)
+  }, [members])
+
+  useEffect(() => {
+    if (openRole === null && openActions === null) return
+
+    const close = () => {
+      setOpenRole(null)
+      setOpenActions(null)
+    }
+
+    window.addEventListener("click", close)
+
+    return () => window.removeEventListener("click", close)
+  }, [openRole, openActions])
+
+  const updateMember = (email: string, patch: Partial<Member>) =>
+    setMembers((current) =>
+      current.map((member) =>
+        member.email === email ? { ...member, ...patch } : member,
+      ),
+    )
+
+  const changeRole = (member: Member, role: MemberRole) => {
+    updateMember(member.email, { role })
+
+    notify(`${member.name} is now ${role}`)
+  }
+
+  const toggleSuspend = (member: Member) => {
+    const next = member.status === "suspended" ? "active" : "suspended"
+
+    updateMember(member.email, {
+      status: next,
+
+      lastActive: next === "active" ? "Now" : member.lastActive,
+    })
+
+    notify(
+      next === "suspended"
+        ? `${member.name} suspended`
+        : `${member.name} reactivated`,
+    )
+  }
+
+  const removeMember = (member: Member) => {
+    setMembers((current) => current.filter((m) => m.email !== member.email))
+
+    notify(`${member.name} removed from workspace`)
+  }
+
+  const resendInvite = (member: Member) =>
+    notify(`Invitation re-sent to ${member.email}`)
+
   const perPage = 4
-  const pages = Math.ceil(teamMembers.length / perPage)
-  const slice = teamMembers.slice(page * perPage, page * perPage + perPage)
+  const visibleMembers = members.filter((member) => {
+    const matchesQuery = `${member.name} ${member.email}`
+      .toLowerCase()
+      .includes(query.trim().toLowerCase())
+    const matchesFilter =
+      filter === "Everyone" ||
+      (filter === "Admins" &&
+        ["admin", "owner"].includes(member.role.toLowerCase())) ||
+      (filter === "Members" && !member.role.toLowerCase().includes("admin"))
+    return matchesQuery && matchesFilter
+  })
+  const pages = Math.max(1, Math.ceil(visibleMembers.length / perPage))
+
+  const safePage = Math.min(page, pages - 1)
+  const slice = visibleMembers.slice(
+    safePage * perPage,
+    safePage * perPage + perPage,
+  )
+
+  const totalMembers = members.length
+
+  const activeNow = members.filter((member) => member.status === "active").length
+
+  const pendingInvites = members.filter(
+    (member) => member.status === "invited",
+  ).length
+
   return (
     <>
       <PageHeading
@@ -3122,7 +4725,7 @@ function Members({ notify }: { notify: (message: string) => void }) {
         title="Team members"
         description="Invite people and control their access to workspace modules."
         action={
-          <button className="primary-button" onClick={() => notify("Invitation sent")}>
+          <button className="primary-button" onClick={() => setInviting(true)}>
             <Icon name="user" size={14} />
             Invite member
           </button>
@@ -3134,7 +4737,7 @@ function Members({ notify }: { notify: (message: string) => void }) {
             <Icon name="user" size={16} />
           </span>
           <p>
-            <b>6</b>
+            <b>{totalMembers}</b>
             <small>Total members</small>
           </p>
         </div>
@@ -3143,7 +4746,7 @@ function Members({ notify }: { notify: (message: string) => void }) {
             <Icon name="check" size={16} />
           </span>
           <p>
-            <b>4</b>
+            <b>{activeNow}</b>
             <small>Active now</small>
           </p>
         </div>
@@ -3152,7 +4755,7 @@ function Members({ notify }: { notify: (message: string) => void }) {
             <Icon name="clock" size={16} />
           </span>
           <p>
-            <b>1</b>
+            <b>{pendingInvites}</b>
             <small>Pending invites</small>
           </p>
         </div>
@@ -3161,14 +4764,24 @@ function Members({ notify }: { notify: (message: string) => void }) {
         <div className="table-toolbar">
           <label className="search-field compact">
             <Icon name="search" size={14} />
-            <input placeholder="Search members" />
+            <input
+              placeholder="Search members"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value)
+                setPage(0)
+              }}
+            />
           </label>
           <div className="filter-pills">
-            {["Everyone", "Admins", "Members"].map((item, index) => (
+            {(["Everyone", "Admins", "Members"] as const).map((item) => (
               <button
-                className={index === 0 ? "active" : ""}
+                className={filter === item ? "active" : ""}
                 key={item}
-                onClick={() => notify(`Filtered by ${item}`)}
+                onClick={() => {
+                  setFilter(item)
+                  setPage(0)
+                }}
               >
                 {item}
               </button>
@@ -3186,19 +4799,52 @@ function Members({ notify }: { notify: (message: string) => void }) {
           {slice.map((member) => (
             <div className="user-row" key={member.email}>
               <div className="user-name">
-                <span className={`user-avatar ${member.avatar}`}>{member.initials}</span>
+                <span className={`user-avatar ${member.avatar}`}>
+                  {member.initials}
+                </span>
                 <p>
                   <b>{member.name}</b>
                   <small>{member.email}</small>
                 </p>
               </div>
-              <span>
+              <span className="row-popover-wrap">
                 <button
                   className="role-button"
-                  onClick={() => notify(`${member.name} is ${member.role}`)}
+                  onClick={(event) => {
+                    event.stopPropagation()
+
+                    setOpenActions(null)
+
+                    setOpenRole((current) =>
+                      current === member.email ? null : member.email,
+                    )
+                  }}
                 >
                   {member.role} <Icon name="chevron" size={11} />
                 </button>
+                {openRole === member.email && (
+                  <div
+                    className="row-popover"
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    {(["Owner", "Admin", "Member"] as const).map((role) => (
+                      <button
+                        key={role}
+                        className={member.role === role ? "active" : ""}
+                        onClick={() => {
+                          changeRole(member, role)
+
+                          setOpenRole(null)
+                        }}
+                      >
+                        <span>{role}</span>
+                        {member.role === role && (
+                          <Icon name="check" size={12} />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </span>
               <span className={`member-status ${member.status}`}>
                 <i />
@@ -3209,49 +4855,288 @@ function Members({ notify }: { notify: (message: string) => void }) {
                     : "Active"}
               </span>
               <span className="last-active">{member.lastActive}</span>
-              <button
-                className="icon-button"
-                aria-label={`More options for ${member.name}`}
-                onClick={() => notify(`Actions for ${member.name}`)}
-              >
-                <Icon name="more" size={15} />
-              </button>
+              <span className="row-popover-wrap">
+                <button
+                  className="icon-button"
+                  aria-label={`More options for ${member.name}`}
+                  onClick={(event) => {
+                    event.stopPropagation()
+
+                    setOpenRole(null)
+
+                    setOpenActions((current) =>
+                      current === member.email ? null : member.email,
+                    )
+                  }}
+                >
+                  <Icon name="more" size={15} />
+                </button>
+                {openActions === member.email && (
+                  <div
+                    className="row-popover right"
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    {member.status === "invited" ? (
+                      <button
+                        onClick={() => {
+                          resendInvite(member)
+
+                          setOpenActions(null)
+                        }}
+                      >
+                        <Icon name="mail" size={12} />
+                        <span>Resend invite</span>
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => {
+                          toggleSuspend(member)
+
+                          setOpenActions(null)
+                        }}
+                      >
+                        <Icon
+                          name={member.status === "suspended" ? "check" : "lock"}
+                          size={12}
+                        />
+                        <span>
+                          {member.status === "suspended"
+                            ? "Reactivate"
+                            : "Suspend"}
+                        </span>
+                      </button>
+                    )}
+                    <button
+                      className="danger"
+                      onClick={() => {
+                        removeMember(member)
+
+                        setOpenActions(null)
+                      }}
+                    >
+                      <Icon name="trash" size={12} />
+                      <span>Remove</span>
+                    </button>
+                  </div>
+                )}
+              </span>
             </div>
           ))}
+          {slice.length === 0 && (
+            <div className="empty-notifications">
+              <Icon name="search" size={22} />
+              <b>No members found</b>
+              <p>Try a different name, email, or role filter.</p>
+            </div>
+          )}
         </div>
         <div className="table-footer">
           <span>
-            Showing {page * perPage + 1}–{Math.min((page + 1) * perPage, teamMembers.length)} of{" "}
-            {teamMembers.length} members
+            {visibleMembers.length === 0
+              ? "No members found"
+              : `Showing ${safePage * perPage + 1}–${Math.min(
+                  (safePage + 1) * perPage,
+                  visibleMembers.length,
+                )} of ${visibleMembers.length} members`}
           </span>
           <div>
-            <button disabled={page === 0} onClick={() => setPage(page - 1)}>
+            <button
+              disabled={safePage === 0}
+              onClick={() => setPage(safePage - 1)}
+            >
               Previous
             </button>
-            <button disabled={page >= pages - 1} onClick={() => setPage(page + 1)}>
+            <button
+              disabled={safePage >= pages - 1}
+              onClick={() => setPage(safePage + 1)}
+            >
               Next
             </button>
           </div>
         </div>
       </section>
+      {inviting && (
+        <InviteMemberModal
+          onClose={() => setInviting(false)}
+          invite={(member) => {
+            setInviting(false)
+
+            if (members.some((m) => m.email === member.email)) {
+              notify(`${member.email} is already a member`)
+
+              return
+            }
+
+            setMembers((current) => [...current, member])
+
+            notify(`Invitation sent to ${member.email}`)
+          }}
+        />
+      )}
     </>
+  )
+}
+
+const WORKSPACE_NAME = "Northstar Labs"
+
+function ConfirmDeleteModal({
+  onClose,
+
+  onConfirm,
+}: {
+  onClose: () => void
+
+  onConfirm: () => void
+}) {
+  const [typed, setTyped] = useState("")
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose()
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [onClose])
+
+  const matches = typed.trim() === WORKSPACE_NAME
+
+  return (
+    <div className="modal-scrim" onClick={onClose}>
+      <div
+        className="modal narrow"
+        role="dialog"
+        aria-label="Delete workspace"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="modal-head">
+          <span className="stat-icon danger">
+            <Icon name="trash" size={16} />
+          </span>
+          <div>
+            <h2>Delete workspace</h2>
+            <p>This action is permanent and cannot be undone.</p>
+          </div>
+          <button className="icon-button" aria-label="Close" onClick={onClose}>
+            <Icon name="x" size={15} />
+          </button>
+        </div>
+        <div className="modal-body">
+          <p className="danger-copy">
+            Deleting <b>{WORKSPACE_NAME}</b> removes all modules, members, and
+            backups. Type the workspace name to confirm.
+          </p>
+          <label className="field">
+            <span>Workspace name</span>
+            <input
+              autoFocus
+              placeholder={WORKSPACE_NAME}
+              value={typed}
+              onChange={(event) => setTyped(event.target.value)}
+              onKeyDown={(event) => event.key === "Enter" && matches && onConfirm()}
+            />
+          </label>
+        </div>
+        <div className="modal-foot">
+          <button className="secondary-button" onClick={onClose}>
+            Cancel
+          </button>
+          <button
+            className="danger-button"
+            disabled={!matches}
+            onClick={onConfirm}
+          >
+            Delete workspace
+          </button>
+        </div>
+      </div>
+    </div>
   )
 }
 
 function WorkspaceSettings({ notify }: { notify: (message: string) => void }) {
   const [tab, setTab] = useState("General")
+
   const [toggles, setToggles] = useState<Record<string, boolean>>({
     registrations: false,
+
     sharedLinks: true,
+
     weeklyDigest: true,
+
     enforce2fa: false,
+
     autoUpdates: true,
+
     maintenance: false,
   })
+
+  const [transferEmail, setTransferEmail] = useState("")
+
+  const [deleting, setDeleting] = useState(false)
+
+  const [backupRunning, setBackupRunning] = useState(false)
+
+  const [lastBackup, setLastBackup] = useState("today 01:00 · 41.2 GB")
+
+  const [moduleAccess, setModuleAccess] = useState("Standard (read)")
+
+  const [updateWindow, setUpdateWindow] = useState("02:00 – 04:00 CET")
+
   const toggle = (key: string, label: string) => {
     setToggles((current) => ({ ...current, [key]: !current[key] }))
+
     notify(`${label} ${toggles[key] ? "disabled" : "enabled"}`)
   }
+
+  const transferValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(transferEmail.trim())
+
+  const requestTransfer = () => {
+    if (!transferValid) return
+
+    notify(`Ownership transfer requested for ${transferEmail.trim()}`)
+
+    setTransferEmail("")
+  }
+
+  const runManualBackup = () => {
+    if (backupRunning) return
+
+    setBackupRunning(true)
+
+    notify("Manual backup started")
+
+    window.setTimeout(() => {
+      setBackupRunning(false)
+
+      setLastBackup("just now · 41.4 GB")
+
+      notify("Manual backup completed")
+    }, 1600)
+  }
+
+  const exportAuditLog = () => {
+    const rows = [
+      ["Timestamp", "Actor", "Action", "Target"],
+      [new Date().toISOString(), "owner", "Sign in", "Workspace"],
+      [new Date(Date.now() - 3600_000).toISOString(), "owner", "Module installed", "Analytics"],
+      [new Date(Date.now() - 7200_000).toISOString(), "developer", "Backup completed", "System"],
+      [new Date(Date.now() - 86400_000).toISOString(), "owner", "Member invited", "alex@northstar.dev"],
+    ]
+    const win = window.open("", "_blank", "noopener,noreferrer")
+    if (!win) {
+      notify("Pop-up blocked — allow pop-ups to export")
+      return
+    }
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Audit log</title>
+<style>body{font-family:system-ui;margin:40px}h1{margin:0 0 16px;font-size:20px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #888;padding:6px 10px;text-align:left;font-size:13px}th{background:#eee}</style>
+</head><body><h1>Audit log — Northstar Labs</h1><table>
+${rows.map((r) => `<tr>${r.map((c, i) => (i === 0 && r === rows[0] ? `<th>${c}</th>` : `<td>${c}</td>`)).join("")}</tr>`).join("")}
+</table></body></html>`
+    win.document.write(html)
+    win.document.close()
+    win.focus()
+    win.print()
+    notify("Audit log opened in print dialog — save as PDF")
+  }
+
   return (
     <>
       <PageHeading
@@ -3263,9 +5148,13 @@ function WorkspaceSettings({ notify }: { notify: (message: string) => void }) {
         <nav className="settings-nav" aria-label="Settings sections">
           {[
             { name: "General", icon: "settings" as IconName },
+
             { name: "Security", icon: "shield" as IconName },
+
             { name: "Modules", icon: "apps" as IconName },
+
             { name: "Backups", icon: "download" as IconName },
+
             { name: "Danger zone", icon: "lock" as IconName },
           ].map((item) => (
             <button
@@ -3320,7 +5209,9 @@ function WorkspaceSettings({ notify }: { notify: (message: string) => void }) {
               <div className="toggle-row">
                 <div>
                   <b>Public shared links</b>
-                  <p>Members can create links that work outside the workspace.</p>
+                  <p>
+                    Members can create links that work outside the workspace.
+                  </p>
                 </div>
                 <button
                   className={`toggle ${toggles.sharedLinks ? "on" : ""}`}
@@ -3332,7 +5223,10 @@ function WorkspaceSettings({ notify }: { notify: (message: string) => void }) {
               </div>
               <div className="settings-actions">
                 <span>Changes apply immediately</span>
-                <button className="primary-button" onClick={() => notify("Settings saved")}>
+                <button
+                  className="primary-button"
+                  onClick={() => notify("Settings saved")}
+                >
                   Save changes
                 </button>
               </div>
@@ -3362,7 +5256,9 @@ function WorkspaceSettings({ notify }: { notify: (message: string) => void }) {
               <div className="toggle-row">
                 <div>
                   <b>Weekly security digest</b>
-                  <p>Email owners a summary of sign-ins and permission changes.</p>
+                  <p>
+                    Email owners a summary of sign-ins and permission changes.
+                  </p>
                 </div>
                 <button
                   className={`toggle ${toggles.weeklyDigest ? "on" : ""}`}
@@ -3383,11 +5279,17 @@ function WorkspaceSettings({ notify }: { notify: (message: string) => void }) {
                 </label>
               </div>
               <div className="settings-actions">
-                <button className="secondary-button" onClick={() => notify("Audit log exported")}>
+                <button
+                  className="secondary-button"
+                  onClick={exportAuditLog}
+                >
                   <Icon name="eye" size={13} />
-                  Export audit log
+                  Export audit log (PDF)
                 </button>
-                <button className="primary-button" onClick={() => notify("Security policy saved")}>
+                <button
+                  className="primary-button"
+                  onClick={() => notify("Security policy saved")}
+                >
                   Save policy
                 </button>
               </div>
@@ -3430,15 +5332,24 @@ function WorkspaceSettings({ notify }: { notify: (message: string) => void }) {
               <div className="form-grid">
                 <label>
                   <span>Default member access</span>
-                  <input defaultValue="Standard (read)" />
+                  <input
+                    onChange={(event) => setModuleAccess(event.target.value)}
+                    value={moduleAccess}
+                  />
                 </label>
                 <label>
                   <span>Update window</span>
-                  <input defaultValue="02:00 – 04:00 CET" />
+                  <input
+                    onChange={(event) => setUpdateWindow(event.target.value)}
+                    value={updateWindow}
+                  />
                 </label>
               </div>
               <div className="settings-actions">
-                <button className="primary-button" onClick={() => notify("Module defaults saved")}>
+                <button
+                  className="primary-button"
+                  onClick={() => notify("Module defaults saved")}
+                >
                   Save defaults
                 </button>
               </div>
@@ -3483,13 +5394,20 @@ function WorkspaceSettings({ notify }: { notify: (message: string) => void }) {
                 </button>
               </div>
               <div className="settings-actions">
-                <span>Last backup: today 01:00 · 41.2 GB</span>
-                <button className="secondary-button" onClick={() => notify("Restoring from May 18…")}>
+                <span>Last backup: {lastBackup}</span>
+                <button
+                  className="secondary-button"
+                  onClick={() => notify("Restored from May 18 snapshot")}
+                >
                   <Icon name="refresh" size={13} />
                   Restore
                 </button>
-                <button className="primary-button" onClick={() => notify("Manual backup started")}>
-                  Back up now
+                <button
+                  className="primary-button"
+                  disabled={backupRunning}
+                  onClick={runManualBackup}
+                >
+                  {backupRunning ? "Backing up…" : "Back up now"}
                 </button>
               </div>
             </section>
@@ -3506,11 +5424,22 @@ function WorkspaceSettings({ notify }: { notify: (message: string) => void }) {
                 <div className="form-grid">
                   <label className="full">
                     <span>New owner email</span>
-                    <input placeholder="name@northstar.dev" />
+                    <input
+                      placeholder="name@northstar.dev"
+                      value={transferEmail}
+                      onChange={(event) => setTransferEmail(event.target.value)}
+                      onKeyDown={(event) =>
+                        event.key === "Enter" && requestTransfer()
+                      }
+                    />
                   </label>
                 </div>
                 <div className="settings-actions">
-                  <button className="secondary-button" onClick={() => notify("Transfer request sent")}>
+                  <button
+                    className="secondary-button"
+                    disabled={!transferValid}
+                    onClick={requestTransfer}
+                  >
                     Request transfer
                   </button>
                 </div>
@@ -3519,17 +5448,20 @@ function WorkspaceSettings({ notify }: { notify: (message: string) => void }) {
                 <div>
                   <h2>Delete workspace</h2>
                   <p>
-                    Permanently remove Northstar Labs, all modules, and all member
-                    data. This cannot be undone.
+                    Permanently remove Northstar Labs, all modules, and all
+                    member data. This cannot be undone.
                   </p>
                 </div>
                 <div>
-                  <button className="secondary-button" onClick={() => notify("Deletion cancelled")}>
+                  <button
+                    className="secondary-button"
+                    onClick={() => notify("Deletion cancelled")}
+                  >
                     Keep workspace
                   </button>
                   <button
                     className="danger-button"
-                    onClick={() => notify("Demo only — deletion is disabled")}
+                    onClick={() => setDeleting(true)}
                   >
                     Delete workspace
                   </button>
@@ -3539,46 +5471,84 @@ function WorkspaceSettings({ notify }: { notify: (message: string) => void }) {
           )}
         </div>
       </div>
+      {deleting && (
+        <ConfirmDeleteModal
+          onClose={() => setDeleting(false)}
+          onConfirm={() => {
+            setDeleting(false)
+
+            notify("Demo only — deletion is disabled")
+          }}
+        />
+      )}
     </>
   )
 }
 
 // Login screen — email + password form, and quick sign-in buttons for the
+
 // demo accounts you've used before (recent ones are highlighted).
+
 function Login({
   accounts,
+
   email,
+
   setEmail,
+
   error,
+
   onSubmitEmail,
+
   quickSignIn,
 }: {
-  accounts: Record<Role, { name: string; email: string; initials: string; title: string }>
+  accounts: Record<Role, {
+    name: string
+    email: string
+    initials: string
+    title: string
+  }>
+
   email: string
+
   setEmail: (value: string) => void
+
   error: string
+
   onSubmitEmail: () => void
+
   quickSignIn: (role: Role) => void
 }) {
   const [password, setPassword] = useState("")
+
   // Remember which accounts were signed into recently (persisted session)
+
   const recent = (() => {
     try {
       const raw = window.localStorage.getItem("nexus-session")
+
       return (raw ? JSON.parse(raw)?.recent : null) ?? {}
     } catch {
       return {}
     }
   })() as Partial<Record<Role, number>>
+
   const agoLabel = (ts?: number) => {
     if (!ts) return ""
+
     const minutes = Math.max(1, Math.round((Date.now() - ts) / 60000))
+
     if (minutes < 60) return `signed in ${minutes} min ago`
+
     const hours = Math.round(minutes / 60)
+
     if (hours < 24) return `signed in ${hours} h ago`
+
     return `signed in ${Math.round(hours / 24)} d ago`
   }
+
   const roles = Object.keys(accounts) as Role[]
+
   return (
     <div className="login-screen">
       <div className="login-card">
@@ -3594,10 +5564,13 @@ function Login({
           </div>
         </div>
         <h1>Sign in</h1>
-        <p className="login-sub">Use your Northstar Labs account to open your workspace.</p>
+        <p className="login-sub">
+          Use your Northstar Labs account to open your workspace.
+        </p>
         <form
           onSubmit={(event) => {
             event.preventDefault()
+
             onSubmitEmail()
           }}
         >
@@ -3632,7 +5605,9 @@ function Login({
         <div className="login-accounts">
           {roles.map((key) => {
             const account = accounts[key]
+
             const wasRecent = Boolean(recent[key])
+
             return (
               <button
                 key={key}
@@ -3658,7 +5633,8 @@ function Login({
           })}
         </div>
         <p className="login-note">
-          Interactive prototype — any password works; pick a demo account to explore its role.
+          Interactive prototype — any password works; pick a demo account to
+          explore its role.
         </p>
       </div>
     </div>
@@ -3666,14 +5642,20 @@ function Login({
 }
 
 // Sign-in helpers — remember which demo accounts were used recently (login screen)
+
 const persistSession = (next: Role) => {
   try {
     const raw = window.localStorage.getItem("nexus-session")
+
     const session = raw ? JSON.parse(raw) : {}
+
     const recent: Record<string, number> = session.recent ?? {}
+
     recent[next] = Date.now()
+
     window.localStorage.setItem(
       "nexus-session",
+
       JSON.stringify({ current: next, recent }),
     )
   } catch {
@@ -3683,111 +5665,229 @@ const persistSession = (next: Role) => {
 
 export default function App() {
   // Demo session — persisted so a reload keeps you signed in (Figma preview friendly)
+
   const [signedIn, setSignedIn] = useState(() => {
     try {
-      return window.localStorage.getItem("nexus-session") !== null
+      const raw = window.localStorage.getItem("nexus-session")
+
+      return raw ? Boolean(JSON.parse(raw).current) : false
     } catch {
       return false
     }
   })
+
+  const [theme, setTheme] = useState<ColorTheme>(() => {
+    try {
+      const saved = window.localStorage.getItem("nexus-theme")
+
+      if (saved === "light" || saved === "dark") return saved
+
+      return window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light"
+    } catch {
+      return "light"
+    }
+  })
+
   const [role, setRole] = useState<Role>(() => {
     try {
       const raw = window.localStorage.getItem("nexus-session")
+
       const current = raw ? JSON.parse(raw)?.current : null
+
       return current === "owner" || current === "developer" ? current : "member"
     } catch {
       return "member"
     }
   })
-  const [screen, setScreen] = useState<Screen>(() => demoAccounts[role].homeScreen)
+
+  const [screen, setScreen] = useState<Screen>(
+    () => demoAccounts[role].homeScreen,
+  )
+
   const [mobileNav, setMobileNav] = useState(false)
+
   const [profileMenu, setProfileMenu] = useState(false)
+
   const [notifOpen, setNotifOpen] = useState(false)
+
+  const [searchOpen, setSearchOpen] = useState(false)
+
+  const [searchQuery, setSearchQuery] = useState("")
+
   const [notice, setNotice] = useState("")
+
   const [readIds, setReadIds] = useState<number[]>([])
+
   // Local module catalog — shared so builder, store and member views stay in sync
-  const [catalog, setCatalog] = useState<CatalogEntry[]>(seedCatalog)
+
+  const [catalog, setCatalog] = useState<CatalogEntry[]>(() =>
+    readStored("nexus-catalog", seedCatalog),
+  )
+
+  const [backupState, setBackupState] = useState<BackupRecord[]>(() =>
+    readStored("nexus-backups", backupRows),
+  )
+
   const [creatingModule, setCreatingModule] = useState(false)
+
   // Login screen form state (demo — any password works)
+
   const [loginEmail, setLoginEmail] = useState("")
+
   const [loginError, setLoginError] = useState("")
+
   const noticeTimer = useRef(0)
 
   const notify = (message: string) => {
     window.clearTimeout(noticeTimer.current)
+
     setNotice(message)
+
     noticeTimer.current = window.setTimeout(() => setNotice(""), 2600)
   }
+
   useEffect(() => () => window.clearTimeout(noticeTimer.current), [])
 
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme)
+
+    try {
+      window.localStorage.setItem("nexus-theme", theme)
+    } catch {
+      /* theme preference is best-effort */
+    }
+  }, [theme])
+
+  useEffect(() => {
+    writeStored("nexus-catalog", catalog)
+  }, [catalog])
+
+  useEffect(() => {
+    writeStored("nexus-backups", backupState)
+  }, [backupState])
+
   // Close notification popover / profile menu with Escape
+
   useEffect(() => {
     if (!notifOpen && !profileMenu) return
+
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return
+
       setNotifOpen(false)
+
       setProfileMenu(false)
     }
+
     window.addEventListener("keydown", onKey)
+
     return () => window.removeEventListener("keydown", onKey)
   }, [notifOpen, profileMenu])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault()
+
+        setSearchOpen(true)
+      }
+
+      if (event.key === "Escape") setSearchOpen(false)
+    }
+
+    window.addEventListener("keydown", onKey)
+
+    return () => window.removeEventListener("keydown", onKey)
+  }, [])
 
   const navigate = (next: Screen) => {
     setScreen(next)
     setMobileNav(false)
     setProfileMenu(false)
+    setNotifOpen(false)
+    setSearchOpen(false)
+    setSearchQuery("")
   }
 
   // Demo accounts — switching resets navigation and read state, like signing in as someone else
+
   const switchRole = (next: Role) => {
     if (next === role) return
+
     setRole(next)
+
     setScreen(demoAccounts[next].homeScreen)
+
     setReadIds([])
     setProfileMenu(false)
+    setNotifOpen(false)
+    setSearchOpen(false)
+    setSearchQuery("")
+
     setMobileNav(false)
+
     persistSession(next)
+
     notify(
       `Signed in as ${demoAccounts[next].name.split(" ")[0]} · ${demoAccounts[next].title}`,
     )
   }
 
   // Sign out — returns to the login screen; recent account is remembered
+
   const signOut = () => {
     try {
       const raw = window.localStorage.getItem("nexus-session")
+
       const session = raw ? JSON.parse(raw) : {}
+
       window.localStorage.setItem(
         "nexus-session",
+
         JSON.stringify({ ...session, current: null }),
       )
     } catch {
       /* demo storage is best-effort */
     }
+
     setSignedIn(false)
+
     setProfileMenu(false)
+
     setNotifOpen(false)
+
     notify("Signed out of demo session")
   }
 
   const isOwner = role === "owner"
+
   const isDeveloper = role === "developer"
 
   // SHDB HOME — scoped dark theme (port of the static shdb/ prototype)
+
   useEffect(() => {
     if (screen !== "Home") return
+
     document.documentElement.setAttribute("data-shdb", "")
+
     return () => document.documentElement.removeAttribute("data-shdb")
   }, [screen])
 
   // Catalog actions — publish → local catalog → deploy (visible to members) / add to store
+
   const publishModule = (entry: CatalogEntry) => {
     setCatalog((current) => [entry, ...current])
+
     notify(`${entry.name} published to the local module catalog`)
   }
+
   const deployModule = (id: string) => {
     const entry = catalog.find((item) => item.id === id)
+
     if (!entry) return
+
     setCatalog((current) =>
       current.map((item) =>
         item.id === id
@@ -3795,89 +5895,254 @@ export default function App() {
           : item,
       ),
     )
+
     notify(
       entry.kind === "Sub-module"
         ? `${entry.name} deployed as an add-on to ${entry.parent}`
         : `${entry.name} deployed — now visible in member workspaces`,
     )
   }
+
   const addToStore = (id: string) => {
     const entry = catalog.find((item) => item.id === id)
+
     if (!entry) return
+
     setCatalog((current) =>
       current.map((item) =>
         item.id === id ? { ...item, status: "Published" } : item,
       ),
     )
+
     notify(`${entry.name} listed in the Module Store for your team`)
   }
 
+  const runBackup = () => {
+    setBackupState((current) =>
+      current.map((row) =>
+        row.ownerOnly && role === "member"
+          ? row
+          : { ...row, status: "running" },
+      ),
+    )
+
+    notify(
+      role === "owner"
+        ? "Ручной прогон бэкапа запущен"
+        : "Бэкап доступных модулей запущен",
+    )
+
+    window.setTimeout(() => {
+      setBackupState((current) =>
+        current.map((row) =>
+          row.status === "running"
+            ? {
+                ...row,
+                status: row.module.includes("Почта") ? "failed" : "ok",
+                last: "сейчас",
+              }
+            : row,
+        ),
+      )
+
+      notify("Бэкап завершён: почта требует дополнительного места")
+    }, 1400)
+  }
+
+  const restoreBackup = (module: string) => {
+    setBackupState((current) =>
+      current.map((row) =>
+        row.module === module ? { ...row, status: "restored" } : row,
+      ),
+    )
+
+    notify(`${module} восстановлен из последнего снапшота`)
+  }
+
   const user = demoAccounts[role]
+
+  const searchableScreens: SearchResult[] = [
+    {
+      label: "Overview",
+      description: "Workspace dashboard",
+      icon: "grid" as IconName,
+      screen: "Home",
+    },
+
+    ...(isOwner
+      ? [
+          {
+            label: "Workspace Health",
+            description: "Server and module health",
+            icon: "monitor" as IconName,
+            screen: "Overview" as Screen,
+          },
+
+          {
+            label: "Module Store",
+            description: "Install tools for your team",
+            icon: "cloud" as IconName,
+            screen: "Store" as Screen,
+          },
+
+          {
+            label: "Members",
+            description: "Manage workspace access",
+            icon: "user" as IconName,
+            screen: "Members" as Screen,
+          },
+
+          {
+            label: "Workspace Settings",
+            description: "Configure Northstar Labs",
+            icon: "settings" as IconName,
+            screen: "Settings" as Screen,
+          },
+        ]
+      : []),
+
+    ...(isDeveloper
+      ? [
+          {
+            label: "My Workspace",
+            description: "Your developer workspace",
+            icon: "apps" as IconName,
+            screen: "DevWorkspace" as Screen,
+          },
+        ]
+      : !isOwner
+        ? [
+            {
+              label: "My Workspace",
+              description: "Your assigned modules",
+              icon: "apps" as IconName,
+              screen: "Workspace" as Screen,
+            },
+
+            {
+              label: "My Modules",
+              description: "Installed workspace modules",
+              icon: "cloud" as IconName,
+              screen: "Modules" as Screen,
+            },
+          ]
+        : []),
+
+    {
+      label: "Notifications",
+      description: "Workspace alerts and activity",
+      icon: "bell" as IconName,
+      screen: "Notifications",
+    },
+
+    {
+      label: "Profile & Settings",
+      description: "Account preferences",
+      icon: "user" as IconName,
+      screen: "Profile",
+    },
+
+    ...catalog.map((entry) => ({
+      label: entry.name,
+
+      description: `${entry.kind} · ${entry.status} · Local catalog`,
+
+      icon: entry.icon,
+
+      screen: "Catalog" as Screen,
+    })),
+  ]
+
+  const visibleSearchResults = searchableScreens
+    .filter((result) =>
+      `${result.label} ${result.description}`
+        .toLowerCase()
+        .includes(searchQuery.trim().toLowerCase()),
+    )
+    .slice(0, 8)
+
   const feed = isOwner
     ? ownerNotifications
     : isDeveloper
       ? developerNotifications
       : notifications
+
   const unreadCount = feed.filter(
     (item) => item.unread && !readIds.includes(item.id),
   ).length
 
-  const breadcrumb = screen === "Home"
-    ? "Обзор"
-    : screen === "Backups"
-      ? "Бэкапы"
-      : isOwner
-    ? screen === "Overview"
-      ? "Overview"
-      : screen === "Store"
-        ? "Module Store"
-        : screen === "Catalog"
-          ? "Local Module Catalog"
-          : screen === "Builder"
-            ? "Module Builder"
-            : screen === "Members"
-          ? "Members"
-          : screen === "Settings"
-            ? "Workspace Settings"
-            : screen === "Profile"
-              ? "Profile & Settings"
-              : screen
-    : isDeveloper
-      ? screen === "DevWorkspace"
-        ? "My Workspace"
-        : screen === "Builder"
-          ? "Module Builder"
-          : screen === "Catalog"
-            ? "Local Module Catalog"
-            : screen === "Profile"
-              ? "Profile & Settings"
-              : screen
-      : screen === "Workspace"
-        ? "My Workspace"
-        : screen === "Modules"
-          ? "My Modules"
-          : screen === "Profile"
-            ? "Profile & Settings"
-            : screen
+  const breadcrumb =
+    screen === "Home"
+      ? "Обзор"
+      : screen === "Backups"
+        ? "Бэкапы"
+        : isOwner
+          ? screen === "Overview"
+            ? "Overview"
+            : screen === "Store"
+              ? "Module Store"
+              : screen === "Catalog"
+                ? "Local Module Catalog"
+                : screen === "Builder"
+                  ? "Module Builder"
+                  : screen === "Members"
+                    ? "Members"
+                    : screen === "Settings"
+                      ? "Workspace Settings"
+                      : screen === "Profile"
+                        ? "Profile & Settings"
+                        : screen
+          : isDeveloper
+            ? screen === "DevWorkspace"
+              ? "My Workspace"
+              : screen === "Builder"
+                ? "Module Builder"
+                : screen === "Catalog"
+                  ? "Local Module Catalog"
+                  : screen === "Profile"
+                    ? "Profile & Settings"
+                    : screen
+            : screen === "Workspace"
+              ? "My Workspace"
+              : screen === "Modules"
+                ? "My Modules"
+                : screen === "Profile"
+                  ? "Profile & Settings"
+                  : screen
 
   // Sign in from the login screen — quick buttons or email match on demo accounts
+
   const signIn = (next: Role) => {
     persistSession(next)
+
     setRole(next)
+
     setScreen(demoAccounts[next].homeScreen)
+
     setReadIds([])
+
     setSignedIn(true)
+
     setLoginError("")
-    notify(`Signed in as ${demoAccounts[next].name} · ${demoAccounts[next].title}`)
+
+    notify(
+      `Signed in as ${demoAccounts[next].name} · ${demoAccounts[next].title}`,
+    )
   }
+
   const submitLoginForm = () => {
     const match = (Object.keys(demoAccounts) as Role[]).find(
-      (key) => demoAccounts[key].email.toLowerCase() === loginEmail.trim().toLowerCase(),
+      (key) =>
+        demoAccounts[key].email.toLowerCase() ===
+        loginEmail.trim().toLowerCase(),
     )
+
     if (match) {
       signIn(match)
     } else {
-      setLoginError("No demo account matches this email. Use one of the quick sign-in buttons below.")
+      setLoginError(
+        "No demo account matches this email. Use one of the quick sign-in buttons below.",
+      )
     }
   }
 
@@ -3896,6 +6161,25 @@ export default function App() {
 
   return (
     <div className={`app-shell ${isOwner ? "admin-app" : "user-app"}`}>
+      {searchOpen && (
+        <SearchPalette
+          query={searchQuery}
+          setQuery={setSearchQuery}
+          results={visibleSearchResults}
+          onSelect={(result) => {
+            navigate(result.screen)
+
+            setSearchOpen(false)
+
+            setSearchQuery("")
+          }}
+          onClose={() => {
+            setSearchOpen(false)
+
+            setSearchQuery("")
+          }}
+        />
+      )}
       {mobileNav && (
         <button
           className="nav-scrim"
@@ -3988,7 +6272,10 @@ export default function App() {
                 onClick={() => navigate("Members")}
               >
                 <Icon name="user" />
-                Members<span className="nav-count">{teamMembers.length}</span>
+                Members
+                <span className="nav-count">
+                  {readStored<Member[]>("nexus-members", teamMembers).length}
+                </span>
               </button>
               <button
                 className={screen === "Settings" ? "active" : ""}
@@ -4188,9 +6475,14 @@ export default function App() {
           </div>
           <div className="top-actions">
             {/* Demo account switcher — simulates signing in as Owner / Developer / Member */}
-            <div className="account-switch" role="group" aria-label="Demo account switcher">
+            <div
+              className="account-switch"
+              role="group"
+              aria-label="Demo account switcher"
+            >
               {(Object.keys(demoAccounts) as Role[]).map((key) => {
                 const account = demoAccounts[key]
+
                 return (
                   <button
                     key={key}
@@ -4206,13 +6498,18 @@ export default function App() {
                 )
               })}
             </div>
-            <button
-              className="top-search"
-              onClick={() => notify("Search opened")}
-            >
+            <button className="top-search" onClick={() => setSearchOpen(true)}>
               <Icon name="search" size={16} />
               <span>Search workspace</span>
               <kbd>⌘ K</kbd>
+            </button>
+            <button
+              className="icon-button theme-toggle"
+              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+              title={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+              onClick={() => setTheme((current) => current === "light" ? "dark" : "light")}
+            >
+              <Icon name={theme === "light" ? "moon" : "sun"} size={17} />
             </button>
             <div className="notif-wrap">
               <button
@@ -4223,7 +6520,9 @@ export default function App() {
                 onClick={() => setNotifOpen(!notifOpen)}
               >
                 <Icon name="bell" size={17} />
-                {unreadCount > 0 && <span className="bell-badge">{unreadCount}</span>}
+                {unreadCount > 0 && (
+                  <span className="bell-badge">{unreadCount}</span>
+                )}
               </button>
               {notifOpen && (
                 <NotificationsPopover
@@ -4232,12 +6531,14 @@ export default function App() {
                   markRead={setReadIds}
                   markAllRead={() => {
                     setReadIds(feed.map((item) => item.id))
+
                     notify("All notifications marked as read")
                   }}
                   notify={notify}
                   onClose={() => setNotifOpen(false)}
                   openFull={() => {
                     setNotifOpen(false)
+
                     navigate("Notifications")
                   }}
                 />
@@ -4276,7 +6577,9 @@ export default function App() {
                       Workspace settings
                     </button>
                   )}
-                  <button onClick={() => switchRole(isOwner ? "developer" : "owner")}>
+                  <button
+                    onClick={() => switchRole(isOwner ? "developer" : "owner")}
+                  >
                     <Icon name="refresh" size={14} />
                     Switch account
                   </button>
@@ -4294,10 +6597,19 @@ export default function App() {
           {screen === "Home" && (
             <ShdbHome notify={notify} navigate={navigate} role={role} />
           )}
-          {screen === "Backups" && <ShdbBackups notify={notify} role={role} />}
-          {!isOwner && (screen === "Workspace" || screen === "DevWorkspace") && (
-            <Workspace notify={notify} navigate={navigate} />
+          {screen === "Backups" && (
+            <ShdbBackups
+              notify={notify}
+              role={role}
+              rows={backupState}
+              onRun={runBackup}
+              onRestore={restoreBackup}
+            />
           )}
+          {!isOwner &&
+            (screen === "Workspace" || screen === "DevWorkspace") && (
+              <Workspace notify={notify} navigate={navigate} />
+            )}
           {!isOwner && screen === "Modules" && (
             <MyModules notify={notify} catalog={catalog} />
           )}
@@ -4344,6 +6656,7 @@ export default function App() {
               onClose={() => setCreatingModule(false)}
               publish={(entry) => {
                 setCreatingModule(false)
+
                 publishModule(entry)
               }}
             />
